@@ -195,6 +195,47 @@
 					</form>
 				{/snippet}
 			</Panel>
+
+			{#if data.options.length > 0}
+				<Panel
+					title="Regroupement en blocs"
+					description="Associez chaque modalité à un bloc (par exemple Total gauche, Total centre, Total droite) pour activer le regroupement dans l'explorateur public. Laissez vide pour garder la modalité séparée."
+				>
+					<form method="POST" action="?/saveBlocs" use:enhance class="flex flex-col gap-3">
+						<datalist id="bloc-presets">
+							<option value="Total gauche"></option>
+							<option value="Total centre"></option>
+							<option value="Total droite"></option>
+						</datalist>
+
+						<ul class="flex flex-col gap-2">
+							{#each data.options as option (option.id)}
+								<li class="border-ink/20 rounded-field flex flex-wrap items-center justify-between gap-3 border px-3 py-2">
+									<span class="min-w-48 flex-1 text-sm font-medium">{option.label}</span>
+									<input
+										type="text"
+										name="bloc:{option.code}"
+										value={option.bloc}
+										list="bloc-presets"
+										placeholder="Aucun bloc"
+										aria-label="Bloc pour {option.label}"
+										class="border-ink/20 bg-paper rounded-field min-h-11 w-56 border px-3 py-1.5 text-sm"
+									/>
+								</li>
+							{/each}
+						</ul>
+
+						<div>
+							<button
+								type="submit"
+								class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center justify-center px-5 py-2.5 text-sm font-semibold"
+							>
+								Enregistrer les blocs
+							</button>
+						</div>
+					</form>
+				</Panel>
+			{/if}
 		{/if}
 	</div>
 

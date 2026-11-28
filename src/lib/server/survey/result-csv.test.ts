@@ -203,4 +203,50 @@ describe('export en tableau', () => {
 		expect(lines[1]).toBe('Bretagne,"66,7","33,3",3');
 		expect(lines[2]).toBe('Ensemble,"66,7","33,3",3');
 	});
+
+	it('exporte les effectifs par case quand unit vaut counts', () => {
+		const outcome = buildOutcome({
+			x: Y,
+			y: X,
+			population: everyone(4),
+			threshold: 1,
+			includeNonResponses: false
+		});
+		const lines = linesOf(tableToCsv(outcome, null, 'Région × Priorité', 'counts'));
+
+		expect(lines[0]).toBe(
+			`Région × Priorité (effectifs – données brutes),Le pouvoir d'achat,"La santé, l’hôpital",Effectif`
+		);
+		expect(lines[1]).toBe('Bretagne,2,1,3');
+		expect(lines[2]).toBe('Ensemble,2,1,3');
+	});
+
+	it('laisse vides les cases masquees en mode effectifs', () => {
+		const outcome = buildOutcome({
+			x: Y,
+			y: X,
+			population: everyone(4),
+			threshold: 2,
+			includeNonResponses: false
+		});
+		const lines = linesOf(tableToCsv(outcome, null, 'Région × Priorité', 'counts'));
+
+		// La case complementaire (2) est aussi masquee pour resister a la soustraction (3 - 2 = 1).
+		expect(lines[1]).toBe('Bretagne,,,3');
+	});
+
+	it('exporte une distribution en mode effectifs', () => {
+		const outcome = buildOutcome({
+			x: X,
+			y: null,
+			population: everyone(4),
+			threshold: 1,
+			includeNonResponses: false
+		});
+		const lines = linesOf(tableToCsv(outcome, null, 'Priorité', 'counts'));
+
+		expect(lines[0]).toBe('Priorité (effectifs – données brutes),Effectif');
+		expect(lines[1]).toBe("Le pouvoir d'achat,2");
+		expect(lines[2]).toBe('"La santé, l’hôpital",1');
+	});
 });

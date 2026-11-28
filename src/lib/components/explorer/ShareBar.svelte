@@ -24,6 +24,8 @@
 		csvUrl: string;
 		/** Le meme resultat en tableau (ligne x colonne). Absent pour un decoupage. */
 		tableUrl?: string | null;
+		/** Le meme tableau avec les effectifs par case. */
+		tableCountsUrl?: string | null;
 		apiUrl: string;
 		pageUrl: string;
 		/**
@@ -39,6 +41,7 @@
 		codeExamples,
 		csvUrl,
 		tableUrl = null,
+		tableCountsUrl = null,
 		apiUrl,
 		pageUrl,
 		downloadImage
@@ -112,6 +115,16 @@
 				class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-5 py-2.5 text-sm font-semibold"
 			>
 				Tableau (CSV)
+			</a>
+		{/if}
+		{#if tableCountsUrl}
+			<a
+				href={tableCountsUrl}
+				data-sveltekit-reload
+				download
+				class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-5 py-2.5 text-sm font-semibold"
+			>
+				Tableau effectifs (CSV)
 			</a>
 		{/if}
 		{#if interactive && downloadImage}

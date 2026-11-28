@@ -140,9 +140,32 @@ function percentCell(value: number | null): string | null {
 	return value === null ? null : (value * 100).toFixed(1).replace('.', ',');
 }
 
-function matrixRows(outcome: ExploreOutcome, title: string): readonly string[] {
+export type TableCsvUnit = 'percent' | 'counts';
+
+function matrixCell(
+	table: Extract<ExploreOutcome, { kind: 'crosstab' }>['crosstab'],
+	rowKey: string,
+	columnKey: string,
+	unit: TableCsvUnit
+): string | number | null {
+	const cell = table.cells.get(rowKey)?.get(columnKey);
+	if (unit === 'counts') return cell?.count ?? null;
+	return percentCell(cell?.share ?? null);
+}
+
+function matrixRows(
+	outcome: ExploreOutcome,
+	title: string,
+	unit: TableCsvUnit = 'percent'
+): readonly string[] {
 	if (outcome.kind === 'distribution') {
 		const result = outcome.distribution;
+		if (unit === 'counts') {
+			return [
+				line([title, 'Effectif']),
+				...result.bars.map((bar) => line([bar.label, bar.count]))
+			];
+		}
 		return [
 			line([title, '%', 'Effectif']),
 			...result.bars.map((bar) => line([bar.label, percentCell(bar.share), bar.count]))
@@ -159,16 +182,16 @@ function matrixRows(outcome: ExploreOutcome, title: string): readonly string[] {
 		...table.xModalities.map((row) =>
 			line([
 				row.label,
-				...columns.map((column) =>
-					percentCell(table.cells.get(row.key)?.get(column.key)?.share ?? null)
-				),
+				...columns.map((column) => matrixCell(table, row.key, column.key, unit)),
 				table.rowTotals.get(row.key) ?? null
 			])
 		),
 		line([
 			'Ensemble',
 			...columns.map((column) =>
-				percentCell(total > 0 ? (table.columnTotals.get(column.key) ?? 0) / total : null)
+				unit === 'counts'
+					? (table.columnTotals.get(column.key) ?? 0)
+					: percentCell(total > 0 ? (table.columnTotals.get(column.key) ?? 0) / total : null)
 			),
 			total
 		])
@@ -178,14 +201,16 @@ function matrixRows(outcome: ExploreOutcome, title: string): readonly string[] {
 export function tableToCsv(
 	outcome: ExploreOutcome,
 	raw: ExploreOutcome | null,
-	title: string
+	title: string,
+	unit: TableCsvUnit = 'percent'
 ): string {
+	const unitLabel = unit === 'counts' ? 'effectifs' : '% en ligne';
 	const blocks = raw
 		? [
-				matrixRows(outcome, `${title} (% en ligne – données redressées)`),
-				matrixRows(raw, `${title} (% en ligne – données brutes)`)
+				matrixRows(outcome, `${title} (${unitLabel} – données redressées)`, unit),
+				matrixRows(raw, `${title} (${unitLabel} – données brutes)`, unit)
 			]
-		: [matrixRows(outcome, `${title} (% en ligne – données brutes)`)];
+		: [matrixRows(outcome, `${title} (${unitLabel} – données brutes)`, unit)];
 
 	return `${BOM}${blocks.map((rows) => rows.join(CRLF)).join(CRLF + CRLF)}${CRLF}`;
 }

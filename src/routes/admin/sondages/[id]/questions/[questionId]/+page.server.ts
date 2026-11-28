@@ -3,6 +3,7 @@ import { recordAudit } from '$lib/server/audit';
 import { prisma } from '$lib/server/db';
 import { readCheckbox, readHexColor, readText } from '$lib/server/forms';
 import { requirePermission } from '$lib/server/rbac/guard';
+import { blocsOf, type Bloc } from '$lib/server/survey/explore';
 import { requireQuestionType } from '$lib/shared/questions';
 import { toColumnKey } from '$lib/shared/slug';
 import type { Actions, PageServerLoad } from './$types';
@@ -30,6 +31,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 	const question = await loadQuestion(params.id, params.questionId);
 	const type = requireQuestionType(question.type);
+	const blocs = blocsOf((question.config ?? {}) as Record<string, unknown>);
+	const blocByCode = new Map(blocs.flatMap((bloc) => bloc.codes.map((code) => [code, bloc.label])));
 
 	return {
 		surveyId: params.id,
@@ -56,7 +59,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			label: option.label,
 			position: option.position,
 			isNonResponse: option.isNonResponse,
-			color: option.color
+			color: option.color,
+			bloc: blocByCode.get(option.code) ?? ''
 		}))
 	};
 };
@@ -183,5 +187,52 @@ export const actions: Actions = {
 
 		await prisma.questionOption.delete({ where: { id: optionId } });
 		return { message: 'Modalite supprimee.' };
+	},
+
+	saveBlocs: async ({ request, params, locals }) => {
+		const user = requirePermission(locals.user, 'survey.write');
+		const form = await request.formData();
+
+		const question = await loadQuestion(params.id, params.questionId);
+		const type = requireQuestionType(question.type);
+
+		const groups = new Map<string, string[]>();
+		for (const option of question.options) {
+			const blocLabel = readText(form, `bloc:${option.code}`);
+			if (blocLabel === '') continue;
+			const codes = groups.get(blocLabel) ?? [];
+			codes.push(option.code);
+			groups.set(blocLabel, codes);
+		}
+
+		const blocs: Bloc[] = [...groups.entries()].map(([label, codes]) => ({ label, codes }));
+		const currentConfig =
+			question.config && typeof question.config === 'object' && !Array.isArray(question.config)
+				? { ...(question.config as Record<string, unknown>) }
+				: {};
+
+		if (blocs.length > 0) {
+			currentConfig.blocs = blocs;
+		} else {
+			delete currentConfig.blocs;
+		}
+
+		const parsed = type.parseConfig(currentConfig);
+		if (!parsed.ok) return fail(400, { message: `Configuration refusée : ${parsed.reason}` });
+
+		await prisma.question.update({
+			where: { id: params.questionId },
+			data: { config: parsed.config as never }
+		});
+
+		await recordAudit({
+			actorId: user.id,
+			action: 'question.update',
+			entity: 'Question',
+			entityId: params.questionId,
+			metadata: { surveyId: params.id, code: question.code }
+		});
+
+		return { message: 'Regroupement en blocs enregistré.' };
 	}
 };

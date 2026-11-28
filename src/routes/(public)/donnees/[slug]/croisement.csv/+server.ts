@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { parseExploreParams } from '$shared/explore';
 import { buildOutcome, buildPanels } from '$lib/server/survey/explore';
 import { getPublishedSurvey, prepareExplore } from '$lib/server/survey/queries';
-import { panelsToCsv, resultToCsv, tableToCsv } from '$lib/server/survey/result-csv';
+import { panelsToCsv, resultToCsv, tableToCsv, type TableCsvUnit } from '$lib/server/survey/result-csv';
 import type { RequestHandler } from './$types';
 
 /**
@@ -34,10 +34,11 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 
 	// Decoupe en panneaux, le fichier gagne une colonne plutot qu une structure
 	// imbriquee : il reste ouvrable dans un tableur.
-	// `format=tableau` : une variable en ligne, l autre en colonne, pour un
-	// rapport. Sans decoupage seulement : trois variables ne tiennent pas a plat.
-	const matrix = url.searchParams.get('format') === 'tableau' && !prepared.z;
-	const csv = matrix ? matrixCsv(prepared, inputs) : flatCsv(prepared, inputs);
+	// `format=tableau` : une variable en ligne, l autre en colonne, en % de ligne.
+	// `format=tableau-effectifs` : meme tableau, avec les effectifs par case.
+	// Sans decoupage seulement : trois variables ne tiennent pas a plat.
+	const matrixUnit = resolveMatrixUnit(url.searchParams.get('format'), Boolean(prepared.z));
+	const csv = matrixUnit ? matrixCsv(prepared, inputs, matrixUnit) : flatCsv(prepared, inputs);
 
 	// Le nom du fichier porte le croisement : trois exports dans un dossier de
 	// telechargements doivent rester distinguables sans etre ouverts.
@@ -45,7 +46,9 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 	// Un fichier redresse ne doit pas pouvoir passer pour le brut une fois
 	// sorti de son contexte : la lecture est dans le nom.
 	const reading = prepared.weights ? '-redresse' : '';
-	const filename = `humanitour-${survey.slug}-${axes}${reading}${matrix ? '-tableau' : ''}.csv`;
+	const matrixSuffix =
+		matrixUnit === 'counts' ? '-tableau-effectifs' : matrixUnit === 'percent' ? '-tableau' : '';
+	const filename = `humanitour-${survey.slug}-${axes}${reading}${matrixSuffix}.csv`;
 
 	return new Response(csv, {
 		headers: {
@@ -61,10 +64,17 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 type Prepared = NonNullable<Awaited<ReturnType<typeof prepareExplore>>>;
 type Inputs = Parameters<typeof buildOutcome>[0];
 
-function matrixCsv(prepared: Prepared, inputs: Inputs): string {
+function resolveMatrixUnit(format: string | null, hasPanels: boolean): TableCsvUnit | null {
+	if (hasPanels) return null;
+	if (format === 'tableau') return 'percent';
+	if (format === 'tableau-effectifs') return 'counts';
+	return null;
+}
+
+function matrixCsv(prepared: Prepared, inputs: Inputs, unit: TableCsvUnit): string {
 	const title = [prepared.x.label, prepared.y?.label].filter(Boolean).join(' × ');
 	const raw = prepared.weights ? buildOutcome({ ...inputs, weights: null }) : null;
-	return tableToCsv(buildOutcome(inputs), raw, title);
+	return tableToCsv(buildOutcome(inputs), raw, title, unit);
 }
 
 function flatCsv(prepared: Prepared, inputs: Inputs): string {

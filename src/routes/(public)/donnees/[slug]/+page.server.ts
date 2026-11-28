@@ -395,6 +395,9 @@ function buildShare(input: {
 		apiUrl,
 		csvUrl: `/donnees/${survey.slug}/croisement.csv${query}`,
 		tableUrl: `/donnees/${survey.slug}/croisement.csv?${search ? `${search}&` : ''}format=tableau`,
+		tableCountsUrl: prepared.y
+			? `/donnees/${survey.slug}/croisement.csv?${search ? `${search}&` : ''}format=tableau-effectifs`
+			: null,
 		shortCitation: shortCitation(context),
 		longCitation: longCitation(context),
 		codeExamples: codeExamples(apiUrl)

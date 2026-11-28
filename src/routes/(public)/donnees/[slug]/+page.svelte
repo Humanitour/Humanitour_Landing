@@ -955,6 +955,7 @@
 									codeExamples={data.share.codeExamples}
 									csvUrl={data.share.csvUrl}
 									tableUrl={data.panels ? null : data.share.tableUrl}
+									tableCountsUrl={data.panels ? null : data.share.tableCountsUrl}
 									apiUrl={data.share.apiUrl}
 									pageUrl={data.share.pageUrl}
 								/>
