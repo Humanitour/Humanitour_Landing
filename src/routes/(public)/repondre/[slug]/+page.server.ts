@@ -63,6 +63,10 @@ export const load: PageServerLoad = async ({ params }) => {
 	try {
 		form = await fetchPublicForm(survey.openformsSlug!);
 	} catch (cause) {
+		// Formulaire restreint : seul Openforms sait identifier le repondant, on l'y envoie.
+		if (cause instanceof OpenformsError && (cause.status === 401 || cause.status === 403)) {
+			redirect(303, `https://forms.humanitour.fr/f/${survey.openformsSlug}`);
+		}
 		// 503 et non 500 : le questionnaire existe, c'est le service qui ne repond
 		// pas. Le visiteur peut reessayer, et les moteurs ne desindexent pas la
 		// page pour une panne passagere.
