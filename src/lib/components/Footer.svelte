@@ -4,7 +4,7 @@
 	const year = new Date().getFullYear();
 
 	/* Les liens sortants, dans l ordre ou ils servent : agir, suivre, verifier. */
-	const OUTBOUND = [LINKS.helloasso, LINKS.discord, LINKS.instagram, LINKS.forms, LINKS.repository];
+	const OUTBOUND = [LINKS.helloasso, LINKS.discord, LINKS.instagram, LINKS.repository];
 
 	/*
 	 * TODO (decision 13) : les pages `/legal/*` doivent etre recuperees depuis
@@ -98,8 +98,14 @@
 							{item.label}
 						</a>
 					{/each}
-					<!-- Hors `NAV` : l'infolettre se rejoint de partout, mais elle n'a
-					     pas sa place dans la barre du haut, deja pleine. -->
+					<!-- Hors `NAV` : repondre et l'infolettre se rejoignent de partout, mais
+					     n'ont pas leur place dans la barre du haut, deja pleine. -->
+					<a
+						href="/repondre"
+						class="block py-1.5 text-sm break-inside-avoid text-white/75 hover:text-white"
+					>
+						Répondre au sondage
+					</a>
 					<a
 						href="/infolettre"
 						class="block py-1.5 text-sm break-inside-avoid text-white/75 hover:text-white"
