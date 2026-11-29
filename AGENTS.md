@@ -132,7 +132,6 @@ contrat, un dossier, un `index` qui agrège, zéro `switch` ailleurs dans le cod
 | Types de question | `src/lib/shared/questions/` | 1 fichier : validation, normalisation, modalités |
 | Visualisations | `src/lib/charts/` | 1 fichier : contrat `ChartDef` + composant Svelte |
 | Types de champ Openforms | `src/lib/shared/openforms/fields/` | 1 fichier : valeur vide, validation, envoi, relecture, aplatissement |
-| Widgets de champ | `src/lib/components/openforms/fields/` | 1 composant + 1 ligne dans `index.ts` |
 | Types de média | `src/lib/shared/media/` | 1 fichier : champs, rendu, validation |
 | Sections de page | `src/lib/shared/content/blocks/` | 1 fichier de champs + 1 composant + 1 ligne dans `components/content/registry.ts` |
 | Permissions | `src/lib/shared/permissions.ts` | 1 constante déclarée |
@@ -159,13 +158,6 @@ servent ce que la base contient. La version de référence de chaque page vit da
 back-office (`templates.test.ts`), sert de repli quand la base est injoignable,
 et se réapplique en un geste depuis le back-office. C'est ce qui permet d'éditer
 sans filet sans éditer sans retour.
-
-**Les deux registres de champ sont un cas particulier assumé.** Le comportement
-vit dans `shared/` (isomorphe, testé à 90 %), le widget dans `components/`
-(non testé, AGENTS.md §3.2). Ce qui rend la séparation sûre n'est pas la
-discipline mais `components/openforms/fields/widgets.test.ts` : il échoue dès
-qu'une clé existe d'un côté sans exister de l'autre, et vérifie qu'aucun champ
-identifiant n'a de widget.
 
 **Ajouter une permission demande une commande, pas seulement un commit.** Il n'y
 a pas de joker dans la résolution des permissions : le rôle d'administration
@@ -294,23 +286,15 @@ exactement la garantie qu'on veut.
   back-office. Les données sont consultables sans compte : c'est le sens de l'open
   data.
 - **Pas de tracker, pas d'analytics tiers, pas de cookie non essentiel.** Le cookie
-  de session est le seul cookie du site public. C'est aussi la raison pour
-  laquelle un questionnaire en cours est **rendu nativement** sur `/repondre` et
-  non encadré dans une `iframe` : le cadre d'Openforms poserait son propre
-  cookie et chargerait son propre script sur une page du site public. Openforms
-  n'est pas un tiers — c'est notre logiciel, sous notre contrôle — mais
-  l'encadrer reviendrait au même pour le visiteur.
-  **Une dérogation, une seule, tranchée par le porteur du projet le 20 septembre
-  2026** : le carnet de route Polarsteps est encadré directement sur `/le-tour`
-  (`PolarstepsEmbed.svelte`), et dépose donc son cookie `session` dès
-  l'ouverture de la page. Le clic-pour-charger a été proposé et écarté. La règle
-  reste entière partout ailleurs, et la politique de confidentialité doit nommer
-  ce cookie avant la mise en production.
-- **Pas de donnée identifiante collectée ici**, quelle que soit la configuration
-  d'Openforms. Un champ courriel, adresse, signature ou fichier n'a aucun widget
-  dans `src/lib/components/openforms/fields/`, et cette absence est vérifiée par
-  un test. S'il est obligatoire chez Openforms, le questionnaire est refusé sur
-  ce site plutôt que soumis amoindri.
+  de session est le seul cookie que le site dépose lui-même.
+  **Les cadres sont des dérogations, tranchées par le porteur du projet** : le
+  widget HelloAsso, chargé directement sur l'accueil et `/participer` (29 novembre
+  2026, le clic-pour-charger a été proposé et écarté), et le questionnaire
+  Openforms sur `/repondre/<slug>` (même jour). La politique de confidentialité
+  doit les nommer avant la mise en production. La règle reste entière ailleurs.
+- **Pas de donnée identifiante en base ici**, quelle que soit la configuration
+  d'Openforms. Un formulaire encadré peut demander un courriel ou une signature :
+  ils restent chez Openforms, et la synchronisation ne les reprend jamais.
 - **Pas d'image sous droits.** Les documents sources contiennent une photo de
   couverture de livre (Bourdieu) : elle ne part pas en production.
 
