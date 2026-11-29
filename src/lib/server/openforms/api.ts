@@ -86,24 +86,7 @@ export async function listForms(): Promise<readonly RemoteFormSummary[]> {
 }
 
 /**
- * Definition publique d'un formulaire, pour le rendre sur `humanitour.fr`.
- *
- * Appel NON authentifie : c'est la meme vue qu'un visiteur obtiendrait, donc
- * celle contre laquelle sa soumission sera validee. L'interroger avec la cle de
- * lecture donnerait la vue d'un administrateur, et un formulaire encore
- * restreint paraitrait ouvert.
- */
-export async function fetchPublicForm(slug: string): Promise<OpenformsForm> {
-	const body = await call<{ form?: Record<string, unknown> }>(
-		`/forms/public/${encodeURIComponent(slug)}`,
-		{ authenticated: false }
-	);
-
-	return readForm(body.form, slug);
-}
-
-/**
- * La meme definition, lue avec la cle de lecture.
+ * La definition d'un formulaire, lue avec la cle de lecture.
  *
  * Openforms repond 404 sur la vue publique d'un formulaire depublie : sans cet
  * appel, la correspondance des champs deviendrait inetablissable des la
@@ -199,36 +182,4 @@ export async function fetchSummary(formId: string): Promise<RemoteSummary> {
 			return [{ date: point.date, count: readCount(point.count) }];
 		})
 	};
-}
-
-export interface SubmitInput {
-	readonly formId: string;
-	readonly data: Readonly<Record<string, unknown>>;
-	readonly consent: boolean;
-	/** Adresse du repondant, pour que le quota distant s'applique a lui. */
-	readonly forwardedFor?: string;
-}
-
-/**
- * Depose une reponse chez Openforms.
- *
- * Openforms revalide tout : planification, quota, consentement, bornes de
- * chaque champ. C'est LUI qui fait autorite, et c'est voulu — la validation
- * faite ici sert le confort du repondant, pas la conformite de la donnee.
- *
- * @returns l'identifiant de la soumission distante.
- */
-export async function submitResponse(input: SubmitInput): Promise<string> {
-	const body = await call<{ responseId?: unknown }>('/responses/submit', {
-		method: 'POST',
-		authenticated: false,
-		forwardedFor: input.forwardedFor,
-		body: { formId: input.formId, data: input.data, consent: input.consent }
-	});
-
-	if (typeof body.responseId !== 'string') {
-		throw new OpenformsError("Openforms a accepté la réponse sans en rendre l'identifiant.");
-	}
-
-	return body.responseId;
 }

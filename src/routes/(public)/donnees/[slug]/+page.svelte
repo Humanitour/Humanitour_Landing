@@ -35,12 +35,13 @@
 		type SortMode
 	} from '$shared/explore';
 	import { CELL_BASES, parseCellBasis, readCell } from '$charts/crosstab-cell';
-	import { LICENSES } from '$shared/site';
+	import { LICENSES, REPORTS } from '$shared/site';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	const chart = $derived(getChart(data.selection.chart));
+	const report = $derived(REPORTS[data.survey.slug]);
 
 	/**
 	 * Etat courant de l explorateur, sous la forme qui sert a ecrire les liens.
@@ -341,6 +342,27 @@
 
 		{#if data.survey.description}
 			<p class="measure mt-6 leading-relaxed">{data.survey.description}</p>
+		{/if}
+
+		{#if report}
+			<div class="mt-8 flex flex-wrap gap-3">
+				<a
+					href={report}
+					target="_blank"
+					rel="noopener"
+					class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-6 py-2.5 font-semibold"
+				>
+					Lire le rapport complet (PDF)
+				</a>
+				<a
+					href={report}
+					download
+					data-sveltekit-reload
+					class="bg-paper text-ink press rounded-pill inline-flex min-h-11 items-center px-6 py-2.5 font-semibold"
+				>
+					Télécharger (4 Mo)
+				</a>
+			</div>
 		{/if}
 	</div>
 </header>

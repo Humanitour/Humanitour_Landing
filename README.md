@@ -37,9 +37,8 @@ totalité du matériau publiée.
 - **Données brutes** — export CSV et JSON de chaque sondage publié, sans compte.
 - **Médiathèque** — articles, reportages vidéo, podcasts, revue de presse.
 - **Répondre en ligne** — les enquêtes encore ouvertes se remplissent sur
-  `/repondre`, sans compte et sans quitter le site. Le questionnaire est rendu
-  nativement à partir de sa définition Openforms, et la réponse repart chez
-  Openforms, seul canal de collecte.
+  `/repondre`, sans compte et sans quitter le site. Le formulaire Openforms, seul canal de
+  collecte, est encadré dans la page.
 - **Back-office** — liaison aux formulaires Openforms, construction des questionnaires,
   publication des cartes, gestion des rôles.
 

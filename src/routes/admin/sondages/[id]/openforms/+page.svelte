@@ -267,41 +267,6 @@
 		</div>
 	{/if}
 
-	<!-- Ce que le questionnaire distant rend impossible ou amoindri ici -->
-	{#if data.live?.usability && !data.live.usability.servable}
-		<div class="mt-6">
-			<Panel
-				title="Ce questionnaire ne peut pas être rempli sur humanitour.fr"
-				description="La page publique renverra vers forms.humanitour.fr, qui sait le servir."
-			>
-				<ul class="flex flex-col gap-2">
-					{#each data.live.usability.blockers as blocker (blocker.key)}
-						<li class="text-sm">
-							<span class="font-semibold">{blocker.label}</span>
-							<span class="text-muted"> — {blocker.reason}</span>
-						</li>
-					{/each}
-				</ul>
-			</Panel>
-		</div>
-	{:else if data.live?.usability && data.live.usability.removed.length > 0}
-		<div class="mt-6">
-			<Panel
-				title="Champs non proposés ici"
-				description="Ils restent posés sur forms.humanitour.fr, mais ne sont ni affichés ni envoyés depuis ce site."
-			>
-				<ul class="flex flex-col gap-2">
-					{#each data.live.usability.removed as removed (removed.key)}
-						<li class="text-sm">
-							<span class="font-semibold">{removed.label}</span>
-							<span class="text-muted"> — {removed.reason}</span>
-						</li>
-					{/each}
-				</ul>
-			</Panel>
-		</div>
-	{/if}
-
 	<!-- ÉTAPE 3 : la correspondance -->
 	<div class="mt-6">
 		<Panel

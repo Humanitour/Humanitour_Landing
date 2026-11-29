@@ -4,7 +4,6 @@ import { prisma } from '$lib/server/db';
 import { readCheckbox, readPrefixed, readText } from '$lib/server/forms';
 import {
 	fetchForm,
-	fetchPublicForm,
 	fetchSummary,
 	listForms,
 	type RemoteSummary
@@ -19,7 +18,6 @@ import {
 	type ImportPlan
 } from '$lib/server/openforms/schema-import';
 import { requirePermission } from '$lib/server/rbac/guard';
-import { inspectForm, type UsabilityReport } from '$lib/shared/openforms/usability';
 import { getFieldType } from '$lib/shared/openforms/fields';
 import { QUESTION_TYPES } from '$lib/shared/questions';
 import type { OpenformsForm } from '$lib/shared/openforms/types';
@@ -50,7 +48,6 @@ interface FieldChoice extends MappableField {
 interface LiveState {
 	readonly summary: RemoteSummary | null;
 	readonly fields: readonly FieldChoice[];
-	readonly usability: UsabilityReport | null;
 	/** Pourquoi les compteurs manquent. `null` s'ils sont la. */
 	readonly countersFailure: string | null;
 	/** Pourquoi la liste des champs manque. `null` si elle est la. */
@@ -96,35 +93,30 @@ function collectableFields(form: OpenformsForm | null): readonly FieldChoice[] {
  * indisponible : la correspondance des champs et l'historique des passes vivent
  * ici, ils n'ont aucune raison de disparaitre avec lui.
  *
- * TROIS lectures independantes, et c'est le correctif : groupees dans un seul
+ * DEUX lectures independantes, et c'est le correctif : groupees dans un seul
  * `try`, la vue publique emportait les deux autres dans sa chute. Or elle
  * repond 404 des que le formulaire est depublie, ce qui vidait la liste des
  * champs proposables — la correspondance devenait impossible a etablir, et la
  * synchronisation echouait ensuite faute de question reliee.
  */
-async function readLive(formId: string | null, slug: string | null): Promise<LiveState> {
+async function readLive(formId: string | null): Promise<LiveState> {
 	if (!formId) {
 		return {
 			summary: null,
 			fields: [],
-			usability: null,
 			countersFailure: null,
 			fieldsFailure: null
 		};
 	}
 
-	const [summary, definition, usability] = await Promise.all([
+	const [summary, definition] = await Promise.all([
 		attempt(() => fetchSummary(formId)),
-		attempt(() => fetchForm(formId)),
-		slug
-			? attempt(async () => inspectForm(await fetchPublicForm(slug)))
-			: Promise.resolve<Attempt<UsabilityReport>>({ value: null, failure: null })
+		attempt(() => fetchForm(formId))
 	]);
 
 	return {
 		summary: summary.value,
 		fields: collectableFields(definition.value),
-		usability: usability.value,
 		countersFailure: summary.failure,
 		fieldsFailure: definition.failure
 	};
@@ -178,7 +170,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			take: 20,
 			include: { triggeredBy: { select: { displayName: true } } }
 		}),
-		configured ? readLive(survey.openformsFormId, survey.openformsSlug) : Promise.resolve(null),
+		configured ? readLive(survey.openformsFormId) : Promise.resolve(null),
 		configured && !survey.openformsFormId
 			? availableForms(params.id).catch(() => [])
 			: Promise.resolve([])

@@ -23,6 +23,8 @@
  *   ---                         filet de separation
  *   ![legende](https://image)   image seule sur sa ligne
  *   -> [Texte](https://...)     bouton d'appel a l'action
+ *   !video[Titre](https://...)  vignette (YouTube) et bouton : une messagerie
+ *                               ne lit pas de video integree
  */
 
 export interface MarkdownOptions {
@@ -178,7 +180,8 @@ export type MarkdownBlock =
 	| { readonly type: 'quote'; readonly lines: readonly string[] }
 	| { readonly type: 'rule' }
 	| { readonly type: 'image'; readonly alt: string; readonly src: string }
-	| { readonly type: 'button'; readonly label: string; readonly href: string };
+	| { readonly type: 'button'; readonly label: string; readonly href: string }
+	| { readonly type: 'video'; readonly title: string; readonly href: string };
 
 const HEADING = /^(#{1,3})\s+(.+)$/;
 const BULLET = /^[-*]\s+(.+)$/;
@@ -187,6 +190,9 @@ const QUOTE = /^>\s?(.*)$/;
 const RULE = /^(-{3,}|\*{3,}|_{3,})$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
 const BUTTON = /^->\s*\[([^\]]+)\]\(([^)\s]+)\)$/;
+const VIDEO = /^!video\[([^\]]+)\]\(([^)\s]+)\)$/;
+const YOUTUBE =
+	/^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/;
 
 /** Le type de liste d'une ligne, ou `null` si elle n'en commence pas une. */
 function listItem(line: string): { type: 'bullets' | 'numbers'; text: string } | null {
@@ -213,6 +219,10 @@ function singleLineBlock(line: string): MarkdownBlock | null {
 	const button = BUTTON.exec(line);
 	if (button?.[1] !== undefined && button[2] !== undefined)
 		return { type: 'button', label: button[1], href: button[2] };
+
+	const video = VIDEO.exec(line);
+	if (video?.[1] !== undefined && video[2] !== undefined)
+		return { type: 'video', title: video[1], href: video[2] };
 
 	return null;
 }
@@ -281,6 +291,21 @@ export function parseMarkdown(source: string): MarkdownBlock[] {
 	return blocks;
 }
 
+function buttonHtml(href: string, label: string): string {
+	return `<p style="margin:8px 0 24px;"><a href="${escapeHtml(href)}" style="${STYLES.button}">${escapeHtml(label)}</a></p>`;
+}
+
+function videoHtml(title: string, raw: string, options: MarkdownOptions): string {
+	const href = safeUrl(raw, options.origin);
+	if (href === null) return `<p style="${STYLES.p}">${escapeHtml(title)}</p>`;
+
+	const id = YOUTUBE.exec(href)?.[1];
+	const thumbnail = id
+		? `<a href="${escapeHtml(href)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${escapeHtml(title)}" width="536" style="${STYLES.img}"></a>\n`
+		: '';
+	return thumbnail + buttonHtml(href, `Regarder la vidéo : ${title}`);
+}
+
 function blockToHtml(block: MarkdownBlock, options: MarkdownOptions): string {
 	const inline = (text: string) => renderInline(text, 'html', options);
 
@@ -309,8 +334,10 @@ function blockToHtml(block: MarkdownBlock, options: MarkdownOptions): string {
 		case 'button': {
 			const href = safeUrl(block.href, options.origin);
 			if (href === null) return `<p style="${STYLES.p}">${escapeHtml(block.label)}</p>`;
-			return `<p style="margin:8px 0 24px;"><a href="${escapeHtml(href)}" style="${STYLES.button}">${escapeHtml(block.label)}</a></p>`;
+			return buttonHtml(href, block.label);
 		}
+		case 'video':
+			return videoHtml(block.title, block.href, options);
 	}
 }
 
@@ -335,6 +362,10 @@ function blockToText(block: MarkdownBlock, options: MarkdownOptions): string {
 		case 'button': {
 			const href = safeUrl(block.href, options.origin);
 			return href === null ? block.label : `${block.label} : ${href}`;
+		}
+		case 'video': {
+			const href = safeUrl(block.href, options.origin);
+			return href === null ? block.title : `Vidéo, ${block.title} : ${href}`;
 		}
 	}
 }

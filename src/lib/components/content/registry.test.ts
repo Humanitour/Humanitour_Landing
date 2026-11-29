@@ -9,7 +9,7 @@ import { RENDERED_BLOCK_KEYS, sectionComponent } from './registry';
  * rendu est un composant Svelte — et c'est ce qui rend la separation sure.
  * Sans ce test, ajouter un type de section sans son composant donnerait un
  * bloc qu'on peut creer au back-office, remplir, publier… et qui ne s'affiche
- * nulle part. C'est le meme filet que `components/openforms/fields/`.
+ * nulle part.
  */
 describe('registre de rendu', () => {
 	it('donne un composant a chaque type de section declare', () => {

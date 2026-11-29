@@ -20,8 +20,7 @@ vi.mock('$env/dynamic/private', () => ({
 }));
 
 const { env } = await import('$env/dynamic/private');
-const { fetchForm, fetchPublicForm, fetchSubmissions, fetchSummary, listForms, submitResponse } =
-	await import('./api');
+const { fetchForm, fetchSubmissions, fetchSummary, listForms } = await import('./api');
 const { isConfigured } = await import('./client');
 const { toRowSet, extractNewsletterEmails } = await import('./rows');
 
@@ -171,53 +170,6 @@ describe('listForms', () => {
 	});
 });
 
-describe('fetchPublicForm', () => {
-	it('n envoie PAS la cle de lecture', async () => {
-		// L'interroger avec la cle donnerait la vue d'un administrateur : un
-		// formulaire encore restreint paraitrait ouvert au visiteur.
-		fetchMock.mockResolvedValue(reply({ form: { id: 'f1', slug: 's', schema: [] } }));
-
-		await fetchPublicForm('s');
-
-		expect(fetchMock.mock.calls[0]![1].headers.authorization).toBeUndefined();
-	});
-
-	it('lit la definition et son schema', async () => {
-		fetchMock.mockResolvedValue(
-			reply({
-				form: {
-					id: 'f1',
-					slug: 'enquete',
-					title: 'Enquête',
-					description: 'Quatre questions.',
-					requireConsent: true,
-					consentText: "J'accepte.",
-					privacyPolicyUrl: 'https://humanitour.fr/legal',
-					schema: [{ key: 'priorite', type: 'radio', label: 'Priorité' }]
-				}
-			})
-		);
-
-		const form = await fetchPublicForm('enquete');
-
-		expect(form.title).toBe('Enquête');
-		expect(form.fields).toHaveLength(1);
-		expect(form.requireConsent).toBe(true);
-	});
-
-	it('considere le consentement requis par defaut', () => {
-		// Le defaut penche du cote prudent : un formulaire dont la reponse
-		// n'indique rien demande quand meme le consentement.
-		fetchMock.mockResolvedValue(reply({ form: { id: 'f1', slug: 's', schema: [] } }));
-		return expect(fetchPublicForm('s')).resolves.toMatchObject({ requireConsent: true });
-	});
-
-	it('echoue quand la reponse ne porte pas de formulaire', async () => {
-		fetchMock.mockResolvedValue(reply({ form: { slug: 's' } }));
-		await expect(fetchPublicForm('s')).rejects.toThrow(/exploitable/);
-	});
-});
-
 describe('fetchForm', () => {
 	it('envoie la cle de lecture, et lit un formulaire depublie', async () => {
 		// C'est sa raison d'etre : la vue publique repond 404 des la depublication,
@@ -316,51 +268,6 @@ describe('fetchSummary', () => {
 	it('echoue quand la reponse ne porte pas de statistiques', async () => {
 		fetchMock.mockResolvedValue(reply({}));
 		await expect(fetchSummary('f1')).rejects.toThrow(/statistiques/);
-	});
-});
-
-describe('submitResponse', () => {
-	it('poste sans identite et relaie l adresse du repondant', async () => {
-		// Signer la soumission avec la cle attribuerait chaque reponse au compte
-		// de l'institut ; sans l'adresse relayee, le quota distant s'appliquerait
-		// au serveur et non au repondant.
-		fetchMock.mockResolvedValue(reply({ responseId: 'r9' }, 201));
-
-		const id = await submitResponse({
-			formId: 'f1',
-			data: { priorite: 'sante' },
-			consent: true,
-			forwardedFor: '203.0.113.7'
-		});
-
-		const [url, init] = fetchMock.mock.calls[0]!;
-		expect(url).toBe('https://forms.exemple.test/api/v1/responses/submit');
-		expect(init.method).toBe('POST');
-		expect(init.headers.authorization).toBeUndefined();
-		expect(init.headers['x-forwarded-for']).toBe('203.0.113.7');
-		expect(JSON.parse(init.body)).toEqual({
-			formId: 'f1',
-			data: { priorite: 'sante' },
-			consent: true
-		});
-		expect(id).toBe('r9');
-	});
-
-	it('remonte le detail par champ d un refus de validation', async () => {
-		fetchMock.mockResolvedValue(
-			reply({ error: 'Réponses invalides.', details: { age: 'Trop jeune.' } }, 422)
-		);
-
-		await expect(
-			submitResponse({ formId: 'f1', data: {}, consent: true })
-		).rejects.toMatchObject({ status: 422, details: { age: 'Trop jeune.' } });
-	});
-
-	it('echoue si Openforms accepte sans rendre d identifiant', async () => {
-		fetchMock.mockResolvedValue(reply({ success: true }, 201));
-		await expect(submitResponse({ formId: 'f1', data: {}, consent: true })).rejects.toThrow(
-			/identifiant/
-		);
 	});
 });
 

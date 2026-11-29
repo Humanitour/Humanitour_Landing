@@ -55,7 +55,7 @@ images de tiers, pas celles de l'association.
 | --- | --- | --- |
 | `humanitour.fr` | La plateforme — **ce dépôt** | |
 | `forms.humanitour.fr` | **Collecte des réponses — canal unique** | SvelteKit également ; code ouvert : `Klaynight/Openforms` (MIT). Toute réponse publiée ici vient de là, sans exception |
-| HelloAsso | Dons et adhésions | Lien sortant |
+| HelloAsso | Dons et adhésions | Lien sortant : le paiement se fait sur leur site |
 | Resend | Envoi et réception des courriels : infolettre, confirmations, messagerie du back-office | Domaine `humanitour.fr`, région `eu-west-1`. Le webhook signé `POST /api/resend/webhook` reçoit le courrier et les accusés de remise ; son adresse est un contrat (`AGENTS.md` § 1.4). Clé `RESEND_TOKEN`, secret `RESEND_WEBHOOK_PRAVATE_KEY` |
 | `api.insee.fr/melodi` | Marges de référence du redressement (recensement de la population) | Appelée **par le serveur seulement**, depuis l'onglet Marges du redressement : accès public, sans clé, quota de 30 requêtes par minute. Trois requêtes par chargement, gardées 24 h en mémoire (`src/lib/server/insee/`). Aucune part n'est écrite en dur : elles sont recalculées des effectifs publiés |
 
@@ -101,11 +101,10 @@ src/
       newsletter/       Confirmation, liens signés, diffusion des campagnes
     charts/             REGISTRE des visualisations
     components/
-      openforms/        REGISTRE des widgets de champ
       ...               UI réutilisable
   routes/
     (public)/           Vitrine, données, médias, légal
-      repondre/         Questionnaires en cours, rendus nativement
+      repondre/         Questionnaires en cours, encadrés depuis Openforms
     admin/              Back-office
     api/public/         API ouverte — contrat stable, voir AGENTS.md §1.4
     api/openforms/      Webhook de synchronisation
@@ -154,7 +153,7 @@ est le miroir publié.
 visiteur ──► Openforms ◄──────────── sync ────────────► Survey/Response ──► pages,
    ▲         (source)              (3 déclencheurs)        (miroir)          exports,
    │                                                                          API
-   └── /repondre/<slug> ── rend le questionnaire, poste la réponse chez Openforms
+   └── /repondre/<slug> ── encadre la page /embed d'Openforms
 ```
 
 **Pourquoi un miroir plutôt qu'une lecture directe.** Une page de résultats doit
@@ -188,17 +187,15 @@ builder d'Openforms en engendre d'opaques (`champ_mrkpxig1_2`), où aucun motif
 ne peut reconnaître « Nom et prénom ».
 
 **Répondre depuis `humanitour.fr`.** `/repondre` liste les enquêtes ouvertes,
-`/repondre/<slug>` rend le questionnaire **nativement** — ni iframe, ni script
-tiers, ni cookie supplémentaire — à partir de sa définition lue chez Openforms,
-puis poste la réponse chez Openforms. Elle y subit exactement les mêmes contrôles
-qu'une réponse déposée sur `forms.humanitour.fr`.
+`/repondre/<slug>` encadre la page `/embed/<slug>` d'Openforms (décision du
+29 novembre 2026, qui remplace le rendu natif). C'est Openforms qui affiche,
+valide et enregistre ; le cadre suit la hauteur qu'il annonce. Un formulaire doit
+autoriser l'intégration, et `humanitour.fr` s'il restreint les origines.
 
-**Ce qui n'est pas proposé ici.** Les champs intrinsèquement identifiants
-(courriel, adresse, signature, fichier) ne sont jamais affichés : l'association
-recueille des opinions politiques, donnée sensible au sens de l'article 9. S'ils
-sont *facultatifs*, ils sont retirés et la fiche de liaison les nomme un par un ;
-s'ils sont *obligatoires*, le questionnaire entier est refusé ici et la page
-renvoie vers `forms.humanitour.fr`.
+**Champs identifiants.** Le cadre montre le formulaire entier, courriel et
+signature compris s'il en demande : ces données restent chez Openforms. La
+synchronisation ne les reprend jamais ici, parce que l'association recueille des
+opinions politiques, donnée sensible au sens de l'article 9.
 
 ---
 
@@ -261,7 +258,8 @@ raison, pas une préférence.
 | Carte choroplèthe | Bloquée : il faut une géométrie des régions sous licence compatible (ODbL ou Etalab) |
 | Courbe d'évolution temporelle | À construire ; la donnée existe déjà (`Response.collectedAt`) |
 | Licence du fond de carte | `static/carte-du-tour.jpg` est le tracé de l'association sur un fond de carte **DILA** (mention « © DILA 2026 » incrustée). La licence de ce fond est **à confirmer** avant mise en production. Le schéma hexagonal qu'il remplace le 20 septembre 2026 n'avait, lui, aucun problème de droits |
-| Cookie tiers Polarsteps | Le carnet de route est encadré en `iframe` sur `/le-tour` : Polarsteps dépose un cookie `session` et charge ses scripts. Dérogation tranchée par le porteur du projet le 20 septembre 2026 ; **la politique de confidentialité doit le nommer** |
+| Cadre Openforms | Openforms peut écrire dans le navigateur depuis son cadre sur `/repondre`. **La politique de confidentialité doit le nommer** |
+| Cookie tiers Polarsteps | Le cadre a été remplacé par un lien (Polarsteps refuse l'encadrement) : plus de cookie |
 | Jeu de démonstration | `prisma/seed.ts` porte encore trois questions, pas les quatre de la plaquette |
 | Pondération | Tranchée le 20 septembre 2026 (`AGENTS.md` § 6) : calage sur marges explicite, publié à côté du brut. Le back-office (`/admin/sondages/[id]/redressement`, cinq onglets) lit ses marges dans le recensement via Melodi, exige des sommes à exactement 100 %, publie une note méthodologique et exporte les poids. **Pas encore fait** : des profils de marges réutilisables d'une enquête à l'autre (chaque enquête porte les siennes) |
 | Portrait de Mareva Vaucher | Extrait de la plaquette en 210 px : nettement plus doux que les trois autres, à remplacer par un original |

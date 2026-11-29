@@ -8,10 +8,8 @@ import type { FieldTypeDefinition } from '../types';
  * DONNEE IDENTIFIANTE — courriel, adresse postale, signature, fichier depose.
  * L'association recueille des opinions politiques, donnee sensible au sens de
  * l'article 9 du RGPD : un nom ou un courriel a cote suffit a reidentifier le
- * repondant (AGENTS.md section 4). Ces champs ne sont pas masques a l'ecran
- * puis envoyes quand meme — ils ne sont ni affiches, ni soumis, et s'ils sont
- * OBLIGATOIRES chez Openforms, le questionnaire entier est refuse sur
- * `humanitour.fr` plutot que soumis amoindri (voir `usability.ts`).
+ * repondant (AGENTS.md section 4). Openforms peut les demander ; la
+ * synchronisation ne les reprend jamais ici.
  *
  * MODULE DE DEMONSTRATION — `stripe_payment` n'effectue aucune transaction
  * reelle, y compris dans Openforms. Il n'a rien a faire sur le site d'une

@@ -142,14 +142,9 @@ export interface FieldTypeDefinition {
 	/**
 	 * Relit la saisie depuis les donnees d'un formulaire HTML envoye.
 	 *
-	 * C'est ce qui rend le questionnaire utilisable SANS JavaScript : la page
-	 * est un `<form method="POST">` ordinaire, et le serveur reconstitue les
-	 * valeurs a partir des `name` des controles.
-	 *
-	 * Couplage assume : les `name` poses par le widget
-	 * (`src/lib/components/openforms/fields/`) doivent correspondre a ce que
-	 * cette fonction lit. Les deux vivent a cote de leur type respectif, et
-	 * `widgets.test.ts` garantit qu'aucun type n'a l'un sans l'autre.
+	 * shortcut: `blank`, `validate`, `toSubmission` et `readForm` ne servaient
+	 * qu'au rendu natif, remplace par le cadre Openforms ; seuls les tests les
+	 * appellent. A retirer du registre a sa prochaine modification.
 	 */
 	readForm(field: OpenformsField, form: FormData): FieldValue;
 

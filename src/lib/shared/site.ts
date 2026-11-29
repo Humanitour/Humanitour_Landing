@@ -233,6 +233,14 @@ export const LINKS = {
 	}
 } as const satisfies Record<string, ExternalLink>;
 
+/**
+ * Rapport complet d une enquete, par slug. Les fichiers vivent dans
+ * `static/rapports/` ; leur adresse est partagee, elle ne se renomme pas.
+ */
+export const REPORTS: Readonly<Record<string, string>> = {
+	'tour-de-france-des-opinions': '/rapports/sondage-humain-2027.pdf'
+};
+
 export const LEGAL_PAGES = [
 	{ slug: 'mentions-legales', label: 'Mentions légales', short: 'Mentions légales' },
 	{ slug: 'cgu', label: "Conditions générales d'utilisation", short: 'CGU' },
