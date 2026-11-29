@@ -177,3 +177,24 @@ describe('markdownToText', () => {
 		expect(markdownToText('[clic](javascript:x) et https://a.fr')).toBe('clic et https://a.fr');
 	});
 });
+
+describe('video', () => {
+	const line = '!video[Le tour](https://youtu.be/dQw4w9WgXcQ)';
+
+	it('rend la vignette YouTube et un bouton vers la video', () => {
+		const html = markdownToHtml(line);
+		expect(html).toContain('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+		expect(html).toContain('href="https://youtu.be/dQw4w9WgXcQ"');
+		expect(markdownToText(line)).toBe('Vidéo, Le tour : https://youtu.be/dQw4w9WgXcQ');
+	});
+
+	it('reconnait la forme longue de YouTube', () => {
+		const html = markdownToHtml('!video[a](https://www.youtube.com/watch?t=3&v=dQw4w9WgXcQ)');
+		expect(html).toContain('/vi/dQw4w9WgXcQ/');
+	});
+
+	it('se reduit au bouton pour un autre hebergeur, au titre pour une adresse refusee', () => {
+		expect(markdownToHtml('!video[a](https://vimeo.com/1)')).not.toContain('<img');
+		expect(markdownToHtml('!video[a](javascript:void)')).not.toContain('href');
+	});
+});

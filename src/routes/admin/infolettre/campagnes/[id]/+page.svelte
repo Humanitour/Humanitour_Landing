@@ -4,6 +4,7 @@
 	import { closeAfter } from '$components/admin/enhance';
 	import Dialog from '$components/admin/Dialog.svelte';
 	import Flash from '$components/admin/Flash.svelte';
+	import MarkdownToolbar from '$components/admin/MarkdownToolbar.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
 	import Panel from '$components/admin/Panel.svelte';
 	import StatusBadge from '$components/admin/StatusBadge.svelte';
@@ -29,6 +30,7 @@
 		markdown = data.campaign.markdown;
 	});
 
+	let editor: HTMLTextAreaElement | undefined = $state();
 	let width: 'desktop' | 'mobile' = $state('desktop');
 	let confirmingSend = $state(false);
 	let confirmingDelete = $state(false);
@@ -226,15 +228,20 @@
 					/>
 				</label>
 
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Texte</span>
+				<div class="flex flex-col gap-1.5">
+					<label for="campaign-markdown" class="text-sm font-semibold">Texte</label>
+					{#if editable}
+						<MarkdownToolbar bind:value={markdown} textarea={editor} />
+					{/if}
 					<textarea
+						id="campaign-markdown"
 						name="markdown"
 						rows="18"
+						bind:this={editor}
 						bind:value={markdown}
 						disabled={!editable}
 						class="{field} font-mono leading-relaxed"></textarea>
-				</label>
+				</div>
 
 				<details class="text-sm">
 					<summary class="cursor-pointer font-semibold">Mise en forme</summary>
@@ -260,6 +267,11 @@
 						<dd>Image, en HTTPS, seule sur sa ligne</dd>
 						<dt class="font-mono text-xs">-&gt; [Texte](https://…)</dt>
 						<dd>Bouton</dd>
+						<dt class="font-mono text-xs">!video[Titre](https://…)</dt>
+						<dd>
+							Vidéo, seule sur sa ligne : une messagerie ne la lit pas sur place, le courriel montre
+							la vignette (YouTube) et un bouton qui l'ouvre
+						</dd>
 						<dt class="font-mono text-xs">---</dt>
 						<dd>Séparateur</dd>
 					</dl>
