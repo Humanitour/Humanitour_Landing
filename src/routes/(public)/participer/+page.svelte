@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Button from '$components/Button.svelte';
+	import HelloAssoEmbed from '$components/HelloAssoEmbed.svelte';
 	import { LINKS, SITE } from '$lib/shared/site';
 </script>
 
@@ -48,9 +49,7 @@
 					</p>
 				</div>
 				<div class="mt-8">
-					<Button href={LINKS.helloasso.href} variant="brand" external>
-						Soutenir sur HelloAsso
-					</Button>
+					<Button href="#don" variant="brand">Donner ou adhérer ici</Button>
 				</div>
 			</li>
 
@@ -69,5 +68,10 @@
 				</div>
 			</li>
 		</ol>
+
+		<section id="don" class="mt-16 max-w-3xl scroll-mt-24" aria-labelledby="don-titre">
+			<h2 id="don-titre" class="text-3xl">Soutenir Humanitour</h2>
+			<div class="mt-6"><HelloAssoEmbed /></div>
+		</section>
 	</div>
 </div>
