@@ -14,9 +14,8 @@ import { introField, spacingField, surfaceField, titleField } from './common';
  */
 export const embedType = defineBlockType({
 	key: 'embed',
-	label: 'Carte, carnet de route ou don',
-	description:
-		'La carte du parcours, le carnet Polarsteps, le formulaire de don HelloAsso ou une photographie.',
+	label: 'Carte ou carnet de route',
+	description: 'La carte du parcours, le carnet Polarsteps ou une photographie, en pleine largeur.',
 	group: 'medias',
 
 	fields: [
@@ -30,8 +29,7 @@ export const embedType = defineBlockType({
 			options: [
 				{ value: 'carte', label: 'La carte du tour' },
 				{ value: 'carnet', label: 'Le carnet de route Polarsteps' },
-				{ value: 'image', label: 'Une photographie' },
-				{ value: 'don', label: 'Le formulaire de don HelloAsso' }
+				{ value: 'image', label: 'Une photographie' }
 			],
 			fallback: 'carte'
 		},

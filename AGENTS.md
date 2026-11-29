@@ -287,11 +287,10 @@ exactement la garantie qu'on veut.
   data.
 - **Pas de tracker, pas d'analytics tiers, pas de cookie non essentiel.** Le cookie
   de session est le seul cookie que le site dépose lui-même.
-  **Les cadres sont des dérogations, tranchées par le porteur du projet** : le
-  widget HelloAsso, chargé directement sur l'accueil et `/participer` (29 novembre
-  2026, le clic-pour-charger a été proposé et écarté), et le questionnaire
-  Openforms sur `/repondre/<slug>` (même jour). La politique de confidentialité
-  doit les nommer avant la mise en production. La règle reste entière ailleurs.
+  **Une dérogation, tranchée par le porteur du projet le 29 novembre 2026** : le
+  questionnaire Openforms est encadré sur `/repondre/<slug>`. La politique de
+  confidentialité doit le nommer avant la mise en production. La règle reste
+  entière ailleurs : HelloAsso reste un lien sortant.
 - **Pas de donnée identifiante en base ici**, quelle que soit la configuration
   d'Openforms. Un formulaire encadré peut demander un courriel ou une signature :
   ils restent chez Openforms, et la synchronisation ne les reprend jamais.

@@ -2,8 +2,8 @@
 const MAX_HEIGHT = 20_000;
 
 /**
- * La hauteur annoncee par une page encadree (Openforms et HelloAsso postent
- * tous deux `{ height }`), ou `null` si le message dit autre chose.
+ * La hauteur annoncee par la page encadree (Openforms poste `{ height }`), ou
+ * `null` si le message dit autre chose.
  */
 export function frameHeight(data: unknown): number | null {
 	const height = (data as { height?: unknown } | null | undefined)?.height;

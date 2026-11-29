@@ -32,7 +32,6 @@
 	bind:this={frame}
 	{src}
 	{title}
-	allow="payment"
 	class="rounded-panel bg-paper block w-full scroll-mt-24 border-0"
 	style:height="{announced ?? initialHeight}px"
 ></iframe>

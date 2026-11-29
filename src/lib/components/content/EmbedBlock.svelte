@@ -1,5 +1,4 @@
 <script lang="ts">
-	import HelloAssoEmbed from '$components/HelloAssoEmbed.svelte';
 	import PolarstepsEmbed from '$components/PolarstepsEmbed.svelte';
 	import TourMap from '$components/TourMap.svelte';
 	import { reveal } from '$lib/actions/reveal';
@@ -21,7 +20,7 @@
 
 	const surface = $derived(read.choice('surface', SURFACE_KEYS, 'paper'));
 	const spacing = $derived(read.choice('spacing', SPACING_KEYS, 'ample'));
-	const content = $derived(read.choice('content', ['carte', 'carnet', 'image', 'don'] as const, 'carte'));
+	const content = $derived(read.choice('content', ['carte', 'carnet', 'image'] as const, 'carte'));
 	const second = $derived(
 		read.choice('secondContent', ['aucune', 'carte', 'carnet'] as const, 'aucune')
 	);
@@ -38,8 +37,6 @@
 		<div class="mt-10" use:reveal><TourMap /></div>
 	{:else if kind === 'carnet'}
 		<div class="mt-10"><PolarstepsEmbed /></div>
-	{:else if kind === 'don'}
-		<div class="mt-10 max-w-3xl"><HelloAssoEmbed /></div>
 	{:else if kind === 'image' && image}
 		<div class="photo-block mt-10" use:reveal>
 			<img

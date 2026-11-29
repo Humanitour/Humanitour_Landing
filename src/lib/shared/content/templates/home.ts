@@ -7,7 +7,7 @@ import type { ContentTemplate } from './types';
 /**
  * L'accueil, tel qu'il a ete compose.
  *
- * Les sections, dans l'ordre de lecture : la couverture pose la scene, le
+ * Onze sections, dans l'ordre de lecture : la couverture pose la scene, le
  * tableau oppose le plateau au terrain, les questions disent ce qui a ete
  * demande, la methode dit pourquoi c'etait a velo, le reportage montre ce que
  * ca a produit, l'infolettre propose de suivre la suite, Bourdieu donne le
@@ -215,18 +215,6 @@ export const homeTemplate: ContentTemplate = {
 				],
 				shapes: 'oui',
 				surface: 'cream',
-				spacing: 'ample'
-			}
-		},
-		{
-			type: 'embed',
-			data: {
-				title: 'Soutenir Humanitour',
-				intro:
-					'Aucun milliardaire ne nous finance. Votre don sur HelloAsso paie les prochaines enquêtes de terrain.',
-				content: 'don',
-				secondContent: 'aucune',
-				surface: 'paper',
 				spacing: 'ample'
 			}
 		},
