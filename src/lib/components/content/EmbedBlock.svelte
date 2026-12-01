@@ -21,7 +21,7 @@
 
 	const surface = $derived(read.choice('surface', SURFACE_KEYS, 'paper'));
 	const spacing = $derived(read.choice('spacing', SPACING_KEYS, 'ample'));
-	const content = $derived(read.choice('content', ['carte', 'carnet', 'image', 'don'] as const, 'carte'));
+	const content = $derived(read.choice('content', ['carte', 'carnet', 'image', 'don', 'video'] as const, 'carte'));
 	const second = $derived(
 		read.choice('secondContent', ['aucune', 'carte', 'carnet'] as const, 'aucune')
 	);
@@ -39,7 +39,20 @@
 	{:else if kind === 'carnet'}
 		<div class="mt-10"><PolarstepsEmbed /></div>
 	{:else if kind === 'don'}
-		<div class="mt-10 max-w-3xl"><HelloAssoEmbed /></div>
+		<!-- `id` : la cible des boutons d’adhésion du site (`DONATE_PATH`). -->
+		<div id="don" class="mt-10 max-w-3xl scroll-mt-24"><HelloAssoEmbed /></div>
+	{:else if kind === 'video'}
+		<!-- Les sous-titres sont incrustés dans l'image. -->
+		<!-- svelte-ignore a11y_media_has_caption -->
+		<video
+			class="rounded-panel bg-ink mt-10 aspect-video w-full max-w-3xl"
+			src="/videos/humanitour.mp4"
+			poster="/videos/humanitour.jpg"
+			aria-label="Vidéo de présentation d’Humanitour, sous-titrée"
+			controls
+			playsinline
+			preload="none"
+		></video>
 	{:else if kind === 'image' && image}
 		<div class="photo-block mt-10" use:reveal>
 			<img

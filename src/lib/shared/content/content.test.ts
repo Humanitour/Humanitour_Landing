@@ -43,8 +43,8 @@ describe('registre des sections', () => {
 });
 
 describe('registre des pages', () => {
-	it('decrit huit pages editables, chacune avec une adresse publique', () => {
-		expect(CONTENT_PAGES).toHaveLength(8);
+	it('decrit neuf pages editables, chacune avec une adresse publique', () => {
+		expect(CONTENT_PAGES).toHaveLength(9);
 		for (const page of CONTENT_PAGES) {
 			expect(page.href.startsWith('/')).toBe(true);
 		}

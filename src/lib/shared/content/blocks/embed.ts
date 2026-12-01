@@ -31,7 +31,8 @@ export const embedType = defineBlockType({
 				{ value: 'carte', label: 'La carte du tour' },
 				{ value: 'carnet', label: 'Le carnet de route Polarsteps' },
 				{ value: 'image', label: 'Une photographie' },
-				{ value: 'don', label: 'Le formulaire de don HelloAsso' }
+				{ value: 'don', label: 'Le formulaire de don HelloAsso' },
+				{ value: 'video', label: 'La vidéo de présentation' }
 			],
 			fallback: 'carte'
 		},
