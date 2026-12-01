@@ -117,6 +117,12 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 				permission: 'settings.manage'
 			},
 			{
+				href: '/admin/redirections',
+				label: 'Redirections',
+				description: 'Adresses renvoyées ou superposées à une autre page.',
+				permission: 'settings.manage'
+			},
+			{
 				href: '/admin/journal',
 				label: 'Journal',
 				description: 'Qui a fait quoi, et quand.',

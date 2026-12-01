@@ -1,7 +1,9 @@
-import { text, type Handle } from '@sveltejs/kit';
+import { redirect, text, type Handle } from '@sveltejs/kit';
 import { SESSION_COOKIE, validateSession } from '$lib/server/auth/session';
 import { isForbiddenCrossSiteForm } from '$lib/server/csrf';
 import { startSyncSchedule } from '$lib/server/openforms/schedule';
+import { cachedRules } from '$lib/server/redirects';
+import { isReserved, REDIRECT_KINDS, trimSlash } from '$lib/shared/redirects';
 
 /*
  * Au chargement du module, donc une fois par processus serveur.
@@ -26,6 +28,23 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return text(`Cross-site ${event.request.method} form submissions are forbidden`, {
 			status: 403
 		});
+	}
+
+	/*
+	 * Redirections du back-office.
+	 * shortcut: une navigation interne vers une page sans chargement serveur ne
+	 * passe pas ici ; a revoir si l'on redirige une telle page encore liee.
+	 */
+	const { pathname, search } = event.url;
+	if (['GET', 'HEAD'].includes(event.request.method) && !isReserved(pathname)) {
+		const rules = await cachedRules();
+		const rule = rules.find((candidate) => candidate.from === trimSlash(pathname));
+		const status = rule ? REDIRECT_KINDS[rule.kind].status : null;
+		// La requete d'origine suit, sauf si la cible porte la sienne.
+		if (rule && status) {
+			const target = rule.to.includes('?') || rule.to.includes('#') ? rule.to : rule.to + search;
+			redirect(status, target);
+		}
 	}
 
 	event.locals.user = await resolveUser(event.cookies.get(SESSION_COOKIE));
