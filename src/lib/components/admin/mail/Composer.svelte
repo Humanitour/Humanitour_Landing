@@ -11,6 +11,7 @@
 <script lang="ts">
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { enhance } from '$app/forms';
+	import MarkdownToolbar from '$components/admin/MarkdownToolbar.svelte';
 	import { checkAttachments, formatBytes } from '$lib/shared/mail/attachments';
 
 	interface Props {
@@ -61,6 +62,7 @@
 		showCopies = values.cc !== '' || values.bcc !== '';
 	});
 
+	let editor: HTMLTextAreaElement | undefined = $state();
 	let files: File[] = $state([]);
 	let sending = $state(false);
 
@@ -136,9 +138,12 @@
 		<input name="subject" bind:value={subject} required maxlength="250" class={field} />
 	</label>
 
+	<MarkdownToolbar bind:value={markdown} textarea={editor} />
+
 	<label class="flex flex-col gap-1">
 		<span class="sr-only">Message</span>
 		<textarea
+			bind:this={editor}
 			name="markdown"
 			bind:value={markdown}
 			required

@@ -47,7 +47,7 @@
 		textarea?.focus();
 	}
 
-	/** La boite vit dans le formulaire de la campagne : Entree ne doit pas l'envoyer. */
+	/** La boite vit dans le formulaire du message : Entree ne doit pas l'envoyer. */
 	function onEnter(event: KeyboardEvent) {
 		if (event.key !== 'Enter') return;
 		event.preventDefault();
