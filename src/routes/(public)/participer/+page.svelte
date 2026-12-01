@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Button from '$components/Button.svelte';
-	import ResizingFrame from '$components/ResizingFrame.svelte';
+	import HelloAssoEmbed from '$components/HelloAssoEmbed.svelte';
 	import { LINKS, SITE } from '$lib/shared/site';
 </script>
 
@@ -24,10 +24,6 @@
 
 <div class="bg-cream">
 	<div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-		<!--
-			Cadre direct, sans clic prealable : HelloAsso depose ses cookies des
-			l'ouverture de la page (derogation d'AGENTS.md section 6).
-		-->
 		<section id="don" class="mx-auto mb-16 max-w-3xl scroll-mt-24" aria-labelledby="don-titre">
 			<h2 id="don-titre" class="mb-6 text-3xl">Soutenir la campagne</h2>
 			<!-- Les sous-titres sont incrustes dans l'image. -->
@@ -41,12 +37,7 @@
 				playsinline
 				preload="none"
 			></video>
-			<ResizingFrame
-				src="{LINKS.helloasso.href}/widget"
-				title="Collecte pour le premier institut de sondage citoyen, sur HelloAsso"
-				directUrl={LINKS.helloasso.href}
-				allow="payment 'self' https://paymenthub.helloassopay.com https://helloasso.com"
-			/>
+			<HelloAssoEmbed />
 		</section>
 
 		<ol class="grid gap-6 lg:grid-cols-3">

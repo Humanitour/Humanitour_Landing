@@ -289,7 +289,7 @@ exactement la garantie qu'on veut.
   de session est le seul cookie que le site dépose lui-même.
   **Les cadres sont des dérogations, tranchées par le porteur du projet** : le
   questionnaire Openforms sur `/repondre/<slug>` (29 novembre 2026) et la
-  campagne HelloAsso en tête de `/participer` (1er décembre 2026, à la demande de
+  campagne HelloAsso sur l'accueil et en tête de `/participer` (1er décembre 2026, à la demande de
   l'association). La politique de confidentialité doit les nommer. La règle reste
   entière ailleurs.
 - **Pas de donnée identifiante en base ici**, quelle que soit la configuration

@@ -55,7 +55,7 @@ images de tiers, pas celles de l'association.
 | --- | --- | --- |
 | `humanitour.fr` | La plateforme — **ce dépôt** | |
 | `forms.humanitour.fr` | **Collecte des réponses — canal unique** | SvelteKit également ; code ouvert : `Klaynight/Openforms` (MIT). Toute réponse publiée ici vient de là, sans exception |
-| HelloAsso | Dons et adhésions | Campagne encadrée sur `/participer`, liens sortants ailleurs |
+| HelloAsso | Dons et adhésions | Campagne encadrée sur l'accueil et `/participer`, liens sortants ailleurs |
 | Resend | Envoi et réception des courriels : infolettre, confirmations, messagerie du back-office | Domaine `humanitour.fr`, région `eu-west-1`. Le webhook signé `POST /api/resend/webhook` reçoit le courrier et les accusés de remise ; son adresse est un contrat (`AGENTS.md` § 1.4). Clé `RESEND_TOKEN`, secret `RESEND_WEBHOOK_PRAVATE_KEY` |
 | `api.insee.fr/melodi` | Marges de référence du redressement (recensement de la population) | Appelée **par le serveur seulement**, depuis l'onglet Marges du redressement : accès public, sans clé, quota de 30 requêtes par minute. Trois requêtes par chargement, gardées 24 h en mémoire (`src/lib/server/insee/`). Aucune part n'est écrite en dur : elles sont recalculées des effectifs publiés |
 
@@ -258,7 +258,7 @@ raison, pas une préférence.
 | Carte choroplèthe | Bloquée : il faut une géométrie des régions sous licence compatible (ODbL ou Etalab) |
 | Courbe d'évolution temporelle | À construire ; la donnée existe déjà (`Response.collectedAt`) |
 | Licence du fond de carte | `static/carte-du-tour.jpg` est le tracé de l'association sur un fond de carte **DILA** (mention « © DILA 2026 » incrustée). La licence de ce fond est **à confirmer** avant mise en production. Le schéma hexagonal qu'il remplace le 20 septembre 2026 n'avait, lui, aucun problème de droits |
-| Cadres Openforms et HelloAsso | Openforms (`/repondre`) peut écrire dans le navigateur, HelloAsso (`/participer`) dépose des cookies tiers. **La politique de confidentialité doit les nommer** |
+| Cadres Openforms et HelloAsso | Openforms (`/repondre`) peut écrire dans le navigateur, HelloAsso (accueil, `/participer`) dépose des cookies tiers. **La politique de confidentialité doit les nommer** |
 | Cookie tiers Polarsteps | Le cadre a été remplacé par un lien (Polarsteps refuse l'encadrement) : plus de cookie |
 | Jeu de démonstration | `prisma/seed.ts` porte encore trois questions, pas les quatre de la plaquette |
 | Pondération | Tranchée le 20 septembre 2026 (`AGENTS.md` § 6) : calage sur marges explicite, publié à côté du brut. Le back-office (`/admin/sondages/[id]/redressement`, cinq onglets) lit ses marges dans le recensement via Melodi, exige des sommes à exactement 100 %, publie une note méthodologique et exporte les poids. **Pas encore fait** : des profils de marges réutilisables d'une enquête à l'autre (chaque enquête porte les siennes) |
