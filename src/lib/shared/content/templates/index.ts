@@ -5,6 +5,7 @@ import { answerTemplate, dataTemplate, galleryTemplate, mediaTemplate } from './
 import { homeTemplate } from './home';
 import { methodTemplate } from './method';
 import { tourTemplate } from './tour';
+import { participateTemplate } from './participate';
 import type { ContentTemplate } from './types';
 
 /**
@@ -22,7 +23,8 @@ const TEMPLATES: readonly ContentTemplate[] = [
 	galleryTemplate,
 	dataTemplate,
 	mediaTemplate,
-	answerTemplate
+	answerTemplate,
+	participateTemplate
 ];
 
 const BY_KEY = new Map(TEMPLATES.map((template) => [template.key, template]));

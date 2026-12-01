@@ -1,3 +1,4 @@
+import { actionsType } from './blocks/actions';
 import { cardsType } from './blocks/cards';
 import { catalogueType } from './blocks/catalogue';
 import { coverType } from './blocks/cover';
@@ -47,6 +48,7 @@ const REGISTERED: readonly ContentBlockType[] = [
 	catalogueType,
 	selectionType,
 	newsletterType,
+	actionsType,
 	ctaType
 ];
 
@@ -131,6 +133,12 @@ export const CONTENT_PAGES: readonly {
 		label: 'Médias',
 		href: '/medias',
 		description: 'La médiathèque : articles, vidéos, podcasts et revue de presse.'
+	},
+	{
+		key: 'PARTICIPATE',
+		label: 'Participer',
+		href: '/participer',
+		description: 'La vidéo, la campagne de dons et les façons de prendre part.'
 	},
 	{
 		key: 'ANSWER',

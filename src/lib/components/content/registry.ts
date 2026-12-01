@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import ActionsBlock from './ActionsBlock.svelte';
 import CardsBlock from './CardsBlock.svelte';
 import CatalogueBlock from './CatalogueBlock.svelte';
 import CoverBlock from './CoverBlock.svelte';
@@ -49,6 +50,7 @@ const REGISTRY: Readonly<Record<string, Component<SectionProps>>> = {
 	catalogue: CatalogueBlock,
 	selection: SelectionBlock,
 	newsletter: NewsletterBlock,
+	actions: ActionsBlock,
 	cta: CtaBlock
 };
 

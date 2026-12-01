@@ -23,7 +23,8 @@ export type ContentPageKey =
 	| 'GALLERY'
 	| 'DATA'
 	| 'MEDIA'
-	| 'ANSWER';
+	| 'ANSWER'
+	| 'PARTICIPATE';
 
 /**
  * Familles de la bibliotheque de sections.
