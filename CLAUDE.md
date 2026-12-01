@@ -55,7 +55,7 @@ images de tiers, pas celles de l'association.
 | --- | --- | --- |
 | `humanitour.fr` | La plateforme — **ce dépôt** | |
 | `forms.humanitour.fr` | **Collecte des réponses — canal unique** | SvelteKit également ; code ouvert : `Klaynight/Openforms` (MIT). Toute réponse publiée ici vient de là, sans exception |
-| HelloAsso | Dons et adhésions | Campagne encadrée sur l'accueil et `/participer`, liens sortants ailleurs |
+| HelloAsso | Dons et adhésions | Campagne encadrée sur l'accueil et `/participer`, les autres boutons y renvoient |
 | Resend | Envoi et réception des courriels : infolettre, confirmations, messagerie du back-office | Domaine `humanitour.fr`, région `eu-west-1`. Le webhook signé `POST /api/resend/webhook` reçoit le courrier et les accusés de remise ; son adresse est un contrat (`AGENTS.md` § 1.4). Clé `RESEND_TOKEN`, secret `RESEND_WEBHOOK_PRAVATE_KEY` |
 | `api.insee.fr/melodi` | Marges de référence du redressement (recensement de la population) | Appelée **par le serveur seulement**, depuis l'onglet Marges du redressement : accès public, sans clé, quota de 30 requêtes par minute. Trois requêtes par chargement, gardées 24 h en mémoire (`src/lib/server/insee/`). Aucune part n'est écrite en dur : elles sont recalculées des effectifs publiés |
 
