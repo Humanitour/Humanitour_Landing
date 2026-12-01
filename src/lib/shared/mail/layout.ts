@@ -9,8 +9,8 @@ import { escapeHtml, markdownToHtml, markdownToText, type MarkdownOptions } from
  *   bandeau du degrade de marque en tete, pied avec l'identite legale et, pour
  *   une diffusion, le lien de desinscription.
  * - `plainEmail` : un membre de l'equipe ecrit a quelqu'un depuis la
- *   messagerie. Aucun habillage, parce qu'une reponse a un courriel doit se
- *   lire comme une reponse, pas comme une plaquette.
+ *   messagerie. Aucun habillage hors de la signature, parce qu'une reponse a un
+ *   courriel doit se lire comme une reponse, pas comme une plaquette.
  *
  * Les deux sont des fonctions pures, isomorphes : l'apercu du back-office rend
  * exactement le HTML qui partira, sans aller-retour au serveur.
@@ -146,15 +146,26 @@ function quotedText(quoted: PlainEmailInput['quoted']): string {
 	return `\n\n${quoted.header}\n${lines}`;
 }
 
+/**
+ * La signature porte la marque (badge et filet degrade) : c'est le seul endroit
+ * d'un courriel d'equipe ou l'association parle en son nom. Le badge vient du
+ * site, et manque sans origine.
+ */
+function signatureHtml(signature: string, options: MarkdownOptions): string {
+	const logo = options.origin
+		? `<td valign="top" style="padding-right:16px;"><img src="${escapeHtml(options.origin.replace(/\/$/, ''))}/logo-badge.png" alt="${escapeHtml(SITE.name)}" width="72" height="72" style="display:block;border:0;"></td>`
+		: '';
+	return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+<tr>${logo}<td width="4" bgcolor="#FF5757" style="width:4px;background:#FF5757;background-image:linear-gradient(180deg,#FF5757,#FF88B7,#FF751F);">&nbsp;</td>
+<td valign="top" style="padding-left:16px;color:#3D3D3D;">${markdownToHtml(signature, options)}</td></tr>
+</table>`;
+}
+
 export function plainEmail(input: PlainEmailInput): RenderedEmail {
 	const signature = input.signature?.trim() ? input.signature.trim() : null;
 
 	const html = [markdownToHtml(input.markdown, input)];
-	if (signature) {
-		html.push(
-			`<div style="margin-top:24px;color:#3D3D3D;">-- <br>${markdownToHtml(signature, input)}</div>`
-		);
-	}
+	if (signature) html.push(signatureHtml(signature, input));
 	html.push(quotedHtml(input.quoted));
 
 	const body = `<body style="margin:0;padding:16px;font-family:${FONT};color:#000000;">

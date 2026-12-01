@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { HOST, LICENSES, LINKS, NAV, ORGANISATION, POLLING, SITE } from '$lib/shared/site';
+	import { DONATE_PATH, HOST, LICENSES, LINKS, NAV, ORGANISATION, POLLING, SITE } from '$lib/shared/site';
 
 	const year = new Date().getFullYear();
 
 	/* Les liens sortants, dans l ordre ou ils servent : agir, suivre, verifier. */
-	const OUTBOUND = [LINKS.helloasso, LINKS.discord, LINKS.instagram, LINKS.repository];
+	const OUTBOUND = [LINKS.discord, LINKS.instagram, LINKS.repository];
 
 	/*
 	 * TODO (decision 13) : les pages `/legal/*` doivent etre recuperees depuis
@@ -66,9 +66,7 @@
 				/>
 				<p class="font-hand text-3xl leading-tight">{SITE.tagline}</p>
 				<a
-					href={LINKS.helloasso.href}
-					target="_blank"
-					rel="noopener noreferrer"
+					href={DONATE_PATH}
 					class="btn-3d btn-3d-brand rounded-pill px-5 py-3 text-sm font-semibold"
 				>
 					Adhérer à l'association

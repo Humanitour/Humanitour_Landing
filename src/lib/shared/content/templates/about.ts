@@ -1,4 +1,4 @@
-import { HOST, INCUBATOR, LICENSES, LINKS, ORGANISATION, POLLING, SITE, TOUR } from '../../site';
+import { DONATE_PATH, HOST, INCUBATOR, LICENSES, LINKS, ORGANISATION, POLLING, SITE, TOUR } from '../../site';
 import { formatCount } from '../../format';
 import type { ContentTemplate } from './types';
 import { templateTeam } from './common';
@@ -130,7 +130,7 @@ export const aboutTemplate: ContentTemplate = {
 				highlightStyle: 'brand',
 				intro:
 					"Association à but non lucratif, nous n'avons aucun milliardaire, commanditaire ni actionnaire à satisfaire. Et nos dirigeants, ce sont vous, les citoyen·ne·s adhérent·e·s !",
-				buttons: [{ label: 'Nous rejoindre', href: LINKS.helloasso.href, variant: 'primary' }],
+				buttons: [{ label: 'Nous rejoindre', href: DONATE_PATH, variant: 'primary' }],
 				fullHeight: 'contenu',
 				decor: 'aplats',
 				surface: 'cream',
@@ -223,7 +223,7 @@ export const aboutTemplate: ContentTemplate = {
 				intro:
 					"Incubé par l'Économie sociale et solidaire (ESS), Humanitour repose sur un réseau engagé de citoyen·ne·s, chercheur·euse·s et enquêteur·rice·s de terrain. L'association invite toute personne désireuse de faire entendre sa voix, et d'écouter celle des autres, à rejoindre le mouvement.",
 				buttons: [
-					{ label: "Adhérer à l'association", href: LINKS.helloasso.href, variant: 'primary' },
+					{ label: "Adhérer à l'association", href: DONATE_PATH, variant: 'primary' },
 					{ label: 'Rejoindre le Discord', href: LINKS.discord.href, variant: 'outline' },
 					{ label: 'Nous écrire', href: `mailto:${SITE.email}`, variant: 'ghost' }
 				],

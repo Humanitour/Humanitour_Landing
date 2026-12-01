@@ -1,13 +1,13 @@
 import { formatCount } from '../../format';
 import { HERO_PHOTO } from '../../photos';
-import { LINKS, PILLARS, QUESTIONS, TOUR } from '../../site';
+import { DONATE_PATH, LINKS, PILLARS, QUESTIONS, TOUR } from '../../site';
 import { BOURDIEU_BIASES, templateDeck, templateTeam } from './common';
 import type { ContentTemplate } from './types';
 
 /**
  * L'accueil, tel qu'il a ete compose.
  *
- * Onze sections, dans l'ordre de lecture : la couverture pose la scene, le
+ * Les sections, dans l'ordre de lecture : la couverture pose la scene, le
  * tableau oppose le plateau au terrain, les questions disent ce qui a ete
  * demande, la methode dit pourquoi c'etait a velo, le reportage montre ce que
  * ca a produit, l'infolettre propose de suivre la suite, Bourdieu donne le
@@ -75,7 +75,7 @@ export const homeTemplate: ContentTemplate = {
 				figures: FIGURES,
 				buttons: [
 					{ label: 'Voir les résultats', href: '/donnees', variant: 'brand' },
-					{ label: 'Soutenir sur HelloAsso', href: LINKS.helloasso.href, variant: 'inverse' },
+					{ label: 'Soutenir la campagne', href: DONATE_PATH, variant: 'inverse' },
 					{ label: 'Lire la méthodologie', href: '/methodologie', variant: 'inverse' }
 				],
 				image: {
@@ -219,13 +219,25 @@ export const homeTemplate: ContentTemplate = {
 			}
 		},
 		{
+			type: 'embed',
+			data: {
+				title: 'Soutenir Humanitour',
+				intro:
+					'Aucun milliardaire ne nous finance. Votre don sur HelloAsso paie les prochaines enquêtes de terrain.',
+				content: 'don',
+				secondContent: 'aucune',
+				surface: 'paper',
+				spacing: 'ample'
+			}
+		},
+		{
 			type: 'cta',
 			data: {
 				title: "L'opinion publique n'est pas une marchandise",
 				intro:
 					'Soutenez Humanitour, pour redonner la parole à chacun·e et le pouvoir aux citoyens.',
 				buttons: [
-					{ label: 'Soutenir sur HelloAsso', href: LINKS.helloasso.href, variant: 'primary' },
+					{ label: 'Soutenir la campagne', href: DONATE_PATH, variant: 'primary' },
 					{ label: 'Rejoindre le Discord', href: LINKS.discord.href, variant: 'outline' },
 					{ label: 'S’abonner aux réseaux', href: LINKS.instagram.href, variant: 'ghost' }
 				],

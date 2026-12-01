@@ -1,5 +1,5 @@
 import { formatCount } from '../../format';
-import { LINKS, TOUR } from '../../site';
+import { DONATE_PATH, LINKS, TOUR } from '../../site';
 import type { ContentTemplate } from './types';
 
 /**
@@ -39,7 +39,7 @@ export const tourTemplate: ContentTemplate = {
 					"Un sondage ne se construit pas depuis un bureau. Celui-ci s'est construit sur la route, en s'arrêtant pour écouter, dans les treize régions métropolitaines.",
 				buttons: [
 					{ label: 'Voir les résultats', href: '/donnees', variant: 'primary' },
-					{ label: 'Soutenir la suite', href: LINKS.helloasso.href, variant: 'outline' }
+					{ label: 'Soutenir la suite', href: DONATE_PATH, variant: 'outline' }
 				],
 				fullHeight: 'contenu',
 				decor: 'mouvement',
@@ -121,7 +121,7 @@ export const tourTemplate: ContentTemplate = {
 					"Les résultats, les prochaines étapes et les coulisses se partagent d'abord sur le Discord de l'association.",
 				buttons: [
 					{ label: 'Rejoindre le Discord', href: LINKS.discord.href, variant: 'primary' },
-					{ label: "Adhérer à l'association", href: LINKS.helloasso.href, variant: 'outline' }
+					{ label: "Adhérer à l'association", href: DONATE_PATH, variant: 'outline' }
 				],
 				surface: 'brand',
 				spacing: 'ample'

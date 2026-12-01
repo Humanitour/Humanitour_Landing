@@ -233,6 +233,9 @@ export const LINKS = {
 	}
 } as const satisfies Record<string, ExternalLink>;
 
+/** Le don se fait sans quitter le site : le formulaire HelloAsso y est encadre. */
+export const DONATE_PATH = '/participer#don';
+
 /**
  * Rapport complet d une enquete, par slug. Les fichiers vivent dans
  * `static/rapports/` ; leur adresse est partagee, elle ne se renomme pas.

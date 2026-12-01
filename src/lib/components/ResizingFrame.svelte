@@ -8,9 +8,11 @@
 		directUrl: string;
 		/** Hauteur tant que la page encadree n'a pas annonce la sienne. */
 		initialHeight?: number;
+		/** Permissions deleguees au cadre, `payment` pour un paiement. */
+		allow?: string;
 	}
 
-	let { src, title, directUrl, initialHeight = 750 }: Props = $props();
+	let { src, title, directUrl, initialHeight = 750, allow }: Props = $props();
 
 	let frame: HTMLIFrameElement | undefined = $state();
 	let announced: number | null = $state(null);
@@ -32,6 +34,7 @@
 	bind:this={frame}
 	{src}
 	{title}
+	{allow}
 	class="rounded-panel bg-paper block w-full scroll-mt-24 border-0"
 	style:height="{announced ?? initialHeight}px"
 ></iframe>

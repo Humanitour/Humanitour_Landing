@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { LINKS, NAV, SITE } from '$lib/shared/site';
+	import { DONATE_PATH, LINKS, NAV, SITE } from '$lib/shared/site';
 
 	let open = $state(false);
 	let toggleEl: HTMLButtonElement | undefined = $state();
@@ -106,9 +106,7 @@
 					Discord
 				</a>
 				<a
-					href={LINKS.helloasso.href}
-					target="_blank"
-					rel="noopener noreferrer"
+					href={DONATE_PATH}
 					class="btn-3d btn-3d-brand rounded-pill px-5 py-2.5 text-sm font-semibold whitespace-nowrap"
 				>
 					Adhérer
@@ -160,10 +158,9 @@
 							Rejoindre le Discord
 						</a>
 						<a
-							href={LINKS.helloasso.href}
-							target="_blank"
-							rel="noopener noreferrer"
+							href={DONATE_PATH}
 							class="btn-3d btn-3d-brand rounded-pill px-5 py-3 text-center font-semibold"
+							onclick={() => (open = false)}
 						>
 							Adhérer à l'association
 						</a>

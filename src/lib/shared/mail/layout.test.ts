@@ -60,14 +60,21 @@ describe('plainEmail', () => {
 		expect(text).toBe('Bonjour Alice\n');
 	});
 
-	it('ajoute la signature sous le separateur conventionnel', () => {
+	it('ajoute la signature de marque, avec le separateur conventionnel en texte', () => {
 		const { html, text } = plainEmail({
 			subject: 'x',
 			markdown: 'Corps',
-			signature: '  Elouan\nHumanitour  '
+			signature: '  Elouan\nHumanitour  ',
+			origin: 'https://humanitour.fr/'
 		});
-		expect(html).toContain('-- <br>');
+		expect(html).toContain('src="https://humanitour.fr/logo-badge.png"');
+		expect(html).toContain('Elouan<br>Humanitour');
 		expect(text).toBe('Corps\n\n-- \nElouan\nHumanitour\n');
+	});
+
+	it('se passe du badge sans origine', () => {
+		const { html } = plainEmail({ subject: 'x', markdown: 'Corps', signature: 'E' });
+		expect(html).not.toContain('<img');
 	});
 
 	it('ignore une signature vide', () => {

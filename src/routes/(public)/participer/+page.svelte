@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Button from '$components/Button.svelte';
+	import HelloAssoEmbed from '$components/HelloAssoEmbed.svelte';
 	import { LINKS, SITE } from '$lib/shared/site';
 </script>
 
@@ -23,6 +24,22 @@
 
 <div class="bg-cream">
 	<div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+		<section id="don" class="mx-auto mb-16 max-w-3xl scroll-mt-24" aria-labelledby="don-titre">
+			<h2 id="don-titre" class="mb-6 text-3xl">Soutenir la campagne</h2>
+			<!-- Les sous-titres sont incrustes dans l'image. -->
+			<!-- svelte-ignore a11y_media_has_caption -->
+			<video
+				class="rounded-panel bg-ink mb-6 aspect-video w-full"
+				src="/videos/humanitour.mp4"
+				poster="/videos/humanitour.jpg"
+				aria-label="Vidéo de présentation d'Humanitour, sous-titrée"
+				controls
+				playsinline
+				preload="none"
+			></video>
+			<HelloAssoEmbed />
+		</section>
+
 		<ol class="grid gap-6 lg:grid-cols-3">
 			<li class="block-card flex flex-col justify-between p-7 sm:p-8">
 				<div>
@@ -48,9 +65,7 @@
 					</p>
 				</div>
 				<div class="mt-8">
-					<Button href={LINKS.helloasso.href} variant="brand" external>
-						Soutenir sur HelloAsso
-					</Button>
+					<Button href="#don" variant="brand">Donner ou adhérer</Button>
 				</div>
 			</li>
 
