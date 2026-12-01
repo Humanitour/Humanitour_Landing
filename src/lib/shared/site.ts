@@ -11,7 +11,7 @@
 
 export const SITE = {
 	name: 'Humanitour',
-	tagline: 'le sondage sans détour',
+	tagline: 'le sondage 100% citoyen',
 	description:
 		'Un institut de sondage citoyen : 4 000 kilomètres à vélo, 1 000 personnes rencontrées en face-à-face, et la totalité des données brutes publiées.',
 	email: 'contact@humanitour.fr',

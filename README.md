@@ -2,7 +2,7 @@
 
 # Humanitour
 
-**Le sondage sans détour.**
+**le sondage 100% citoyen.**
 Les données brutes, la méthodologie, et les non-réponses. Tout est public.
 
 [![Licence du code : AGPL v3](https://img.shields.io/badge/code-AGPL--3.0-FF5757)](./LICENSE)
