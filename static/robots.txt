@@ -1,0 +1,173 @@
+# Humanitour — Accès ouvert aux moteurs de recherche et aux agents IA.
+# Les données publiques sont publiées sous licence ODbL 1.0.
+# Guide structuré pour les IA : https://humanitour.fr/llms.txt
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: CCBot
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /connexion
+Disallow: /deconnexion
+Disallow: /invitation
+Disallow: /infolettre/confirmer
+Disallow: /infolettre/desinscription
+Disallow: /repondre/
+Disallow: /api/openforms
+Disallow: /api/resend
+
+Sitemap: https://humanitour.fr/sitemap.xml
