@@ -23,6 +23,7 @@ export function confirmationEmail(url: string): RenderedEmail {
 			'# Encore un clic',
 			'Quelqu’un, sans doute vous, a demandé à recevoir l’infolettre d’Humanitour à cette adresse. Nous écrivons quand il y a quelque chose à lire : les résultats de l’enquête, la série documentaire, et rien d’autre.',
 			`-> [Confirmer mon inscription](${url})`,
+			`Si le bouton ne s’affiche pas, ouvrez ce lien : ${url}`,
 			'Si vous n’êtes pas à l’origine de cette demande, ignorez ce message : sans confirmation, votre adresse ne recevra rien et sera effacée.'
 		].join('\n\n')
 	});

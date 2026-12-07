@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
+import { normalizeOrigin } from '$lib/shared/mail/origin';
 import { SITE } from '$lib/shared/site';
 import { createResendClient, type ResendClient } from './resend';
 
@@ -47,7 +48,7 @@ export function webhookSecret(): string | null {
  * l'origine de la requete sert de repli si la variable manque.
  */
 export function siteOrigin(fallback?: string): string {
-	const configured = publicEnv.PUBLIC_SITE_URL?.trim();
+	const configured = normalizeOrigin(publicEnv.PUBLIC_SITE_URL ?? '');
 	return (configured || fallback || `https://${SITE.domain}`).replace(/\/$/, '');
 }
 
