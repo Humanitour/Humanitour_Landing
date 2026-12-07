@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
+	// Papicons importe sans extension : Node le refuse au rendu serveur, Vite non.
+	ssr: { noExternal: ['@kotbo/ui', '@getpapillon/papicons'] },
 	test: {
 		include: ['src/**/*.{test,spec}.{js,ts}'],
 		environment: 'node',

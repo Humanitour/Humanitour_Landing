@@ -26,9 +26,9 @@
 	— voir beaucoup d'un coup — et c'est ce qui distingue cette carte de `Panel`,
 	qui reste la surface des ecrans de saisie.
 -->
-<section class="panel flex flex-col overflow-hidden">
+<section class="section-card-flush flex flex-col">
 	<header class="border-ink/12 flex items-baseline justify-between gap-2 border-b px-4 py-2.5">
-		<h2 class="text-sm font-semibold tracking-wide uppercase">{title}</h2>
+		<h2 class="text-sm font-semibold">{title}</h2>
 		{#if badge}<span class="text-muted text-xs font-semibold">{badge}</span>{/if}
 	</header>
 

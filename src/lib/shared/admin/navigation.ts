@@ -23,12 +23,18 @@ export interface AdminLink {
 
 export interface AdminSection {
 	readonly label: string;
+	/** Libelle de la barre mobile, ou six rubriques se partagent la largeur. */
+	readonly shortLabel: string;
+	/** Nom d'icone `@kotbo/ui/icons`. */
+	readonly icon: string;
 	readonly links: readonly AdminLink[];
 }
 
 export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 	{
 		label: 'Le site',
+		shortLabel: 'Site',
+		icon: 'book',
 		links: [
 			{
 				href: '/admin/contenu',
@@ -58,6 +64,8 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 	},
 	{
 		label: 'Le courrier',
+		shortLabel: 'Courrier',
+		icon: 'mail',
 		links: [
 			{
 				href: '/admin/courrier',
@@ -75,6 +83,8 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 	},
 	{
 		label: 'Les enquêtes',
+		shortLabel: 'Enquêtes',
+		icon: 'analytics',
 		links: [
 			{
 				href: '/admin/sondages',
@@ -86,6 +96,8 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 	},
 	{
 		label: "L'association",
+		shortLabel: 'Équipe',
+		icon: 'group',
 		links: [
 			{
 				href: '/admin/planning',
@@ -109,6 +121,8 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 	},
 	{
 		label: 'Le système',
+		shortLabel: 'Système',
+		icon: 'settings',
 		links: [
 			{
 				href: '/admin/reglages',
@@ -141,7 +155,7 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
  */
 export function visibleNavigation(holder: PermissionHolder | null): AdminSection[] {
 	return ADMIN_NAVIGATION.map((section) => ({
-		label: section.label,
+		...section,
 		links: section.links.filter((link) => can(holder, link.permission))
 	})).filter((section) => section.links.length > 0);
 }

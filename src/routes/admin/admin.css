@@ -1,0 +1,73 @@
+/*
+ * @kotbo/ui aux couleurs d'Humanitour. Importe par le seul layout du
+ * back-office. En couches, pour que les utilitaires Tailwind restent
+ * prioritaires sur les classes Kotbo (`.input`, `.btn`...).
+ */
+@import '@kotbo/ui/styles/tokens.css' layer(base);
+@import '@kotbo/ui/styles/components.css' layer(components);
+
+/* Hors couche : l'emporte sur les jetons Sand de la bibliotheque. */
+:root {
+	--font-headline: var(--font-sans);
+	--font-body: var(--font-sans);
+	--font-label: var(--font-sans);
+
+	--background: var(--color-cream);
+	--surface: var(--color-cream);
+	--on-background: var(--color-ink);
+	--on-surface: var(--color-ink);
+	--on-surface-variant: var(--color-muted);
+	--surface-container-lowest: var(--color-paper);
+	--surface-container-low: color-mix(in srgb, var(--color-cream) 45%, var(--color-paper));
+	--surface-container: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper));
+	--surface-container-high: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper));
+	--surface-container-highest: color-mix(in srgb, var(--color-ink) 14%, var(--color-paper));
+	--outline: color-mix(in srgb, var(--color-ink) 35%, transparent);
+	--outline-variant: var(--line);
+	--field-border-color: color-mix(in srgb, var(--color-ink) 24%, transparent);
+	--surface-hover: var(--state-hover);
+	--surface-selection: var(--color-coral-wash);
+
+	/* Le noir est la surface primaire de la charte ; le corail marque la selection. */
+	--primary-color: var(--color-ink);
+	--on-primary-color: var(--color-paper);
+	--primary-container-color: var(--color-coral-wash);
+	--on-primary-container-color: var(--color-ink);
+	--secondary-color: var(--color-coral-ink);
+	--tertiary-color: var(--color-coral-ink);
+
+	--success-color: #15703a;
+	--on-success-container-color: #15703a;
+	--warning-color: #9a5b06;
+	--on-warning-container-color: #7a4704;
+	--error-color: #c1201f;
+	--on-error-color: #ffffff;
+	--error-container-color: #ffe4e0;
+	--on-error-container-color: #8f1717;
+
+	--glass-quiet-edge: var(--line);
+	--glass-quiet-outer: transparent;
+	--glass-quiet-shadow: var(--shadow-card);
+}
+
+@layer components {
+	.section-card,
+	.section-card-flush,
+	.stat-kpi {
+		border-radius: var(--radius-panel);
+	}
+
+	/* 44 px au doigt : les tailles Kotbo sont reglees pour la souris. */
+	@media (pointer: coarse) {
+		.btn,
+		.input,
+		.tab-button {
+			min-height: 2.75rem;
+		}
+	}
+
+	/* Sous-navigation : les onglets Kotbo, portes par des liens. */
+	a.tab-button {
+		text-decoration: none;
+	}
+}

@@ -66,6 +66,7 @@
     "@fontsource/bowlby-one": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/jost": "^5.3.0",
+    "@kotbo/ui": "^0.1.3",
     "@node-rs/argon2": "^2.2.1",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
