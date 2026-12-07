@@ -122,9 +122,7 @@
 						{item.title}
 					</a>
 					<p class="text-muted mt-0.5 text-xs">
-						/medias/{item.slug}
-						{#if item.publishedAt}, {formatDate(item.publishedAt)}{/if}
-						{#if item.author}, {item.author}{/if}
+						/medias/{item.slug}{#if item.publishedAt}, {formatDate(item.publishedAt)}{/if}{#if item.author}, {item.author}{/if}
 					</p>
 				</td>
 				<td class="px-3 py-3">{item.kindLabel}</td>

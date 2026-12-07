@@ -24,6 +24,11 @@
 	const active = $derived(currentLink(page.url.pathname));
 	const section = $derived(sections.find((s) => s.links.some((l) => l.href === active?.href)));
 	const atHome = $derived(page.url.pathname === '/admin');
+	/** Les deux ecrans hors du plan, atteints par la barre du haut. */
+	const offMenu: Record<string, string> = {
+		'/admin/notifications': 'Notifications',
+		'/admin/recherche': 'Recherche'
+	};
 
 	const primaryNav = $derived([
 		{
@@ -61,7 +66,7 @@
 	brandHref="/admin"
 	storageKey="humanitour_admin_sidebar"
 	sectionLabel="Back-office"
-	activeTitle={active?.label ?? 'Tableau de bord'}
+	activeTitle={active?.label ?? offMenu[page.url.pathname] ?? 'Tableau de bord'}
 	{primaryNav}
 	secondaryNav={[
 		{ id: 'site', label: 'Voir le site public', icon: 'link', href: '/', external: true }

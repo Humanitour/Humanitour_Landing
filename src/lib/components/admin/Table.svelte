@@ -18,7 +18,8 @@
 {#if empty}
 	<EmptyState title={emptyTitle} description={emptyDescription} />
 {:else}
-	<div class="section-card-flush overflow-x-auto!">
+	<!-- `relative` : sans lui, un `sr-only` de cellule hors champ elargit toute la page. -->
+	<div class="section-card-flush relative overflow-x-auto!">
 		<table class="data-table text-sm" style:min-width={minWidth}>
 			<thead>
 				<tr class="text-left">

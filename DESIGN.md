@@ -53,8 +53,9 @@ habiller les siens. Aucune surface de marque ne passe jamais derrière un
 graphique.
 
 Le back-office est un troisième registre, au cadran le plus bas : même palette,
-Jost partout, cartes cernées d'un trait fin (`panel`) parce qu'un écran de
-travail aligne des tableaux denses.
+Jost partout, cartes cernées d'un trait fin parce qu'un écran de travail aligne
+des tableaux denses. Ses composants viennent de `@kotbo/ui`, recolorés par
+[`src/routes/admin/admin.css`](./src/routes/admin/admin.css) ; clair uniquement.
 
 ## Palette
 
