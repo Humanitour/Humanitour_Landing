@@ -42,6 +42,8 @@
 		confirmation = '';
 		deleteTarget = survey;
 	}
+
+	const filtering = $derived(data.filters.search !== '' || data.filters.status !== null);
 </script>
 
 <svelte:head><title>Sondages, back-office</title></svelte:head>
@@ -55,7 +57,8 @@
 			<button
 				type="button"
 				onclick={() => (creating = !creating)}
-				class="bg-ink text-paper press rounded-pill px-4 py-2 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
+				aria-expanded={creating}
+				class="btn {creating ? 'btn-ghost' : 'btn-primary'}"
 			>
 				{creating ? 'Annuler' : 'Nouvelle enquête'}
 			</button>
@@ -72,41 +75,36 @@
 			description="L'adresse publique est déduite du titre. Elle ne changera plus une fois l'enquête publiée."
 		>
 			<form method="POST" action="?/create" use:enhance class="flex flex-wrap items-end gap-3">
-				<label class="flex min-w-64 flex-1 flex-col gap-1.5">
-					<span class="text-sm font-semibold">Titre de l'enquête</span>
+				<label class="field min-w-0 flex-1 basis-64">
+					<span class="field-label">Titre de l'enquête</span>
 					<input
 						name="title"
 						required
 						minlength="3"
 						placeholder="Présidentielle 2027, le tour de France"
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
+						class="input"
 					/>
 				</label>
-				<button
-					type="submit"
-					class="bg-ink text-paper press rounded-pill px-5 py-2.5 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
-				>
-					Créer
-				</button>
+				<button type="submit" class="btn btn-primary">Créer</button>
 			</form>
 		</Panel>
 	</div>
 {/if}
 
-<FilterBar active={data.filters.search !== '' || data.filters.status !== null}>
-	<label class="flex min-w-56 flex-1 flex-col gap-1.5">
-		<span class="text-sm font-semibold">Rechercher</span>
+<FilterBar active={filtering}>
+	<label class="field flex-1 basis-56">
+		<span class="field-label">Rechercher</span>
 		<input
 			type="search"
 			name="q"
 			value={data.filters.search}
 			placeholder="Titre ou adresse publique"
-			class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
+			class="input"
 		/>
 	</label>
-	<label class="flex flex-col gap-1.5">
-		<span class="text-sm font-semibold">Statut</span>
-		<select name="statut" class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2">
+	<label class="field">
+		<span class="field-label">Statut</span>
+		<select name="statut" class="input">
 			<option value="">Tous</option>
 			<option value="DRAFT" selected={data.filters.status === 'DRAFT'}>Brouillon</option>
 			<option value="PUBLISHED" selected={data.filters.status === 'PUBLISHED'}>Publié</option>
@@ -117,42 +115,62 @@
 
 <Table
 	empty={data.surveys.length === 0}
-	emptyTitle={data.filters.search !== '' || data.filters.status !== null
-		? 'Aucune enquête ne correspond'
-		: 'Aucune enquête'}
-	emptyDescription={data.filters.search !== '' || data.filters.status !== null
+	emptyTitle={filtering ? 'Aucune enquête ne correspond' : 'Aucune enquête'}
+	emptyDescription={filtering
 		? 'Élargissez la recherche ou changez le statut demandé.'
-		: 'Créez une enquête, ajoutez-lui des questions, puis importez les réponses recueillies sur le terrain.'}
-	minWidth="44rem"
+		: 'Créez une enquête, puis reliez-lui un formulaire Openforms pour recevoir son questionnaire et ses réponses.'}
+	minWidth="48rem"
 >
 	{#snippet head()}
-		<th scope="col" class="px-5 py-3 font-semibold">Enquête</th>
-		<th scope="col" class="px-3 py-3 font-semibold">Statut</th>
-		<th scope="col" class="px-3 py-3 text-right font-semibold">Questions</th>
-		<th scope="col" class="px-3 py-3 text-right font-semibold">Réponses</th>
-		<th scope="col" class="px-5 py-3 text-right font-semibold">Actions</th>
+		<th scope="col">Enquête</th>
+		<th scope="col">Statut</th>
+		<th scope="col" class="text-right!">Questions</th>
+		<th scope="col" class="text-right!">Réponses</th>
+		<th scope="col" class="text-right!">Actions</th>
 	{/snippet}
 	{#snippet body()}
 		{#each data.surveys as survey (survey.id)}
-			<tr class="border-ink/12 border-b last:border-0">
-				<td class="px-5 py-3">
-					<a href="/admin/sondages/{survey.id}" class="font-semibold hover:underline">
+			<tr>
+				<td>
+					<a
+						href="/admin/sondages/{survey.id}"
+						class="inline-flex min-h-11 items-center font-semibold underline-offset-2 hover:underline"
+					>
 						{survey.title}
 					</a>
-					<p class="text-muted mt-0.5 text-xs">
+					<p class="text-muted text-xs">
 						/donnees/{survey.slug}, modifié le {formatDate(survey.updatedAt)}
 					</p>
+					{#if survey.status !== 'PUBLISHED' && !survey.canPublish}
+						<!-- En clair et pas seulement en infobulle : au doigt, un bouton grise ne dit rien. -->
+						<p class="text-warning mt-1 text-xs">
+							Pour publier : une méthodologie et au moins une question.
+						</p>
+					{/if}
 				</td>
-				<td class="px-3 py-3"><StatusBadge status={survey.status} /></td>
-				<td class="tabular px-3 py-3 text-right">{formatCount(survey.questionCount)}</td>
-				<td class="tabular px-3 py-3 text-right">{formatCount(survey.responseCount)}</td>
-				<td class="px-5 py-3">
-					<div class="flex flex-wrap justify-end gap-2">
+				<td><StatusBadge status={survey.status} /></td>
+				<td class="tabular text-right">{formatCount(survey.questionCount)}</td>
+				<td class="tabular text-right">{formatCount(survey.responseCount)}</td>
+				<td>
+					<div class="flex items-center justify-end gap-2">
+						{#if can(data.user, 'survey.publish')}
+							{#if survey.status === 'PUBLISHED'}
+								<form method="POST" action="?/unpublish" use:enhance>
+									<input type="hidden" name="id" value={survey.id} />
+									<button type="submit" class="btn btn-tonal btn-sm">Dépublier</button>
+								</form>
+							{:else}
+								<form method="POST" action="?/publish" use:enhance>
+									<input type="hidden" name="id" value={survey.id} />
+									<button type="submit" disabled={!survey.canPublish} class="btn btn-primary btn-sm">
+										Publier
+									</button>
+								</form>
+							{/if}
+						{/if}
+
 						{#if can(data.user, 'survey.sync')}
-							<a
-								href="/admin/sondages/{survey.id}/openforms"
-								class="border-ink/25 press bg-paper rounded-pill border px-3 py-1.5 text-xs font-medium min-h-11 inline-flex items-center justify-center"
-							>
+							<a href="/admin/sondages/{survey.id}/openforms" class="btn btn-ghost btn-sm">
 								Openforms
 							</a>
 						{/if}
@@ -165,38 +183,10 @@
 								title={survey.status === 'PUBLISHED'
 									? "Dépubliez l'enquête d'abord : son adresse est peut-être déjà citée ailleurs."
 									: undefined}
-								class="border-ink/25 text-danger bg-paper press rounded-pill border px-3 py-1.5 text-xs min-h-11 inline-flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+								class="btn btn-danger btn-sm ml-3"
 							>
 								Supprimer
 							</button>
-						{/if}
-
-						{#if can(data.user, 'survey.publish')}
-							{#if survey.status === 'PUBLISHED'}
-								<form method="POST" action="?/unpublish" use:enhance>
-									<input type="hidden" name="id" value={survey.id} />
-									<button
-										type="submit"
-										class="border-ink/25 press bg-paper rounded-pill border px-3 py-1.5 text-xs font-medium min-h-11 inline-flex items-center justify-center"
-									>
-										Dépublier
-									</button>
-								</form>
-							{:else}
-								<form method="POST" action="?/publish" use:enhance>
-									<input type="hidden" name="id" value={survey.id} />
-									<button
-										type="submit"
-										disabled={!survey.canPublish}
-										title={survey.canPublish
-											? undefined
-											: 'Renseignez la méthodologie et au moins une question avant de publier.'}
-										class="bg-ink text-paper press rounded-pill px-3 py-1.5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40 min-h-11 inline-flex items-center justify-center"
-									>
-										Publier
-									</button>
-								</form>
-							{/if}
 						{/if}
 					</div>
 				</td>
@@ -225,39 +215,35 @@
 	onClose={() => (deleteTarget = null)}
 >
 	<p>
-		« {deleteTarget?.title} » sera supprimée définitivement, avec ses questions, ses modalités, ses lots
-		d'import et
-		<strong>{formatCount(deleteTarget?.responseCount ?? 0)} réponse(s)</strong>. Les fichiers
-		déposés lors des imports partent aussi. Rien n'est récupérable.
+		« {deleteTarget?.title} » sera supprimée définitivement de ce site, avec ses questions, ses
+		modalités et
+		<strong>{formatCount(deleteTarget?.responseCount ?? 0)} réponse(s)</strong>. Les soumissions
+		restent chez Openforms.
 	</p>
 	{#if (deleteTarget?.responseCount ?? 0) > 0}
-		<label class="mt-4 flex flex-col gap-2">
-			<span class="text-sm">
+		<label class="field mt-4">
+			<span class="field-label">
 				Recopiez l'identifiant de l'enquête pour confirmer&nbsp;:
-				<code class="font-semibold">{deleteTarget?.slug}</code>
+				<code class="font-semibold break-all">{deleteTarget?.slug}</code>
 			</span>
 			<input
 				type="text"
 				bind:value={confirmation}
 				autocomplete="off"
 				spellcheck="false"
-				class="border-ink/25 rounded-field bg-paper min-h-11 w-full border px-3 py-2"
+				class="input"
 			/>
 		</label>
 	{/if}
 	{#snippet footer()}
-		<button
-			type="button"
-			onclick={() => (deleteTarget = null)}
-			class="border-ink/25 press bg-paper rounded-pill border px-4 py-2 text-sm font-medium min-h-11 inline-flex items-center justify-center"
-		>
+		<button type="button" onclick={() => (deleteTarget = null)} class="btn btn-ghost">
 			Annuler
 		</button>
 		<button
 			type="button"
 			disabled={!confirmed}
 			onclick={() => deleteForm?.requestSubmit()}
-			class="text-danger border-ink/25 press bg-paper rounded-pill border px-4 py-2 text-sm font-semibold min-h-11 inline-flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+			class="btn btn-danger"
 		>
 			Supprimer définitivement
 		</button>

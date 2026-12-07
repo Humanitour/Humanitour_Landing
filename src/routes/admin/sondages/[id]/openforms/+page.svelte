@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { SvelteSet } from 'svelte/reactivity';
+	import { Callout } from '@kotbo/ui';
 	import Dialog from '$components/admin/Dialog.svelte';
 	import EmptyState from '$components/admin/EmptyState.svelte';
 	import Flash from '$components/admin/Flash.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
 	import Panel from '$components/admin/Panel.svelte';
-	import StatusBadge from '$components/admin/StatusBadge.svelte';
 	import Table from '$components/admin/Table.svelte';
 	import TrendChart from '$components/admin/TrendChart.svelte';
 	import { formatCount, formatDate } from '$lib/shared/format';
@@ -47,6 +47,8 @@
 	const fieldLabels = $derived(new Map(collectable.map((field) => [field.key, field.label])));
 
 	const mapped = $derived(data.questions.filter((question) => question.openformsKey).length);
+
+	const linked = $derived(data.configured && Boolean(data.survey.formId));
 
 	/** Identifiant d'une question par son code, pour lier un rejet a sa fiche. */
 	const questionIdByCode = $derived(
@@ -114,9 +116,15 @@
 		WEBHOOK: 'webhook',
 		SUBMISSION: 'réponse sur le site'
 	};
+
+	const OUTCOMES: Record<string, { label: string; badge: string }> = {
+		RUNNING: { label: 'En cours', badge: 'badge-warning' },
+		SUCCEEDED: { label: 'Réussie', badge: 'badge-success' },
+		FAILED: { label: 'Échouée', badge: 'badge-danger' }
+	};
 </script>
 
-<svelte:head><title>Collecte Openforms — {data.survey.title}</title></svelte:head>
+<svelte:head><title>Collecte Openforms, {data.survey.title}</title></svelte:head>
 
 <PageHeader
 	title="Collecte Openforms"
@@ -125,7 +133,57 @@
 		{ label: data.survey.title, href: `/admin/sondages/${data.survey.id}` }
 	]}
 	description="Openforms est le seul canal de collecte. Ce site en publie le miroir."
-/>
+>
+	{#snippet actions()}
+		{#if linked}
+			<form
+				method="POST"
+				action="?/sync"
+				use:enhance={() => {
+					syncing = true;
+					syncReport = null;
+
+					return async ({ result, update }) => {
+						if (result.type === 'success') {
+							const data = (result.data ?? {}) as {
+								message?: string;
+								outcome?: {
+									fetched: number;
+									created: number;
+									rejected: number;
+									newsletterSignups: number;
+								};
+							};
+							syncReport = {
+								ok: true,
+								message: data.message ?? 'Passe terminée.',
+								...data.outcome
+							};
+						} else if (result.type === 'failure') {
+							syncReport = {
+								ok: false,
+								message:
+									((result.data ?? {}) as { message?: string }).message ??
+									'La synchronisation a échoué.'
+							};
+						} else {
+							syncReport = { ok: false, message: 'La synchronisation n’a pas abouti.' };
+						}
+
+						syncing = false;
+						// `update` rafraichit les compteurs de la page : sans lui, l'ecart
+						// affiche resterait celui d'avant la passe.
+						await update({ reset: false });
+					};
+				}}
+			>
+				<button type="submit" disabled={syncing} class="btn btn-primary">
+					{syncing ? 'Synchronisation en cours…' : 'Synchroniser maintenant'}
+				</button>
+			</form>
+		{/if}
+	{/snippet}
+</PageHeader>
 
 <Flash message={form?.message}>
 	{#if form?.skipped?.length}
@@ -153,21 +211,17 @@
 		{#if data.forms.length === 0}
 			<p class="text-muted text-sm">
 				Aucun formulaire disponible. Soit la clé d’API n’en voit aucun, soit ils sont déjà reliés à
-				d’autres enquêtes.
+				d’autres enquêtes. Créez un formulaire chez Openforms ou élargissez la clé, puis rechargez.
 			</p>
 		{:else}
 			<form method="POST" action="?/link" class="flex flex-col gap-4">
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Formulaire</span>
-					<select
-						name="formId"
-						required
-						class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
-					>
+				<label class="field">
+					<span class="field-label">Formulaire</span>
+					<select name="formId" required class="input">
 						<option value="">Choisir…</option>
 						{#each data.forms as remote (remote.id)}
 							<option value={remote.id}>
-								{remote.title} — {formatCount(remote.responseCount)} réponse(s){remote.isPublished
+								{remote.title}, {formatCount(remote.responseCount)} réponse(s){remote.isPublished
 									? ''
 									: ' (fermé)'}
 							</option>
@@ -175,10 +229,7 @@
 					</select>
 				</label>
 				<div>
-					<button
-						type="submit"
-						class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-					>
+					<button type="submit" class="btn btn-primary whitespace-normal">
 						Relier et proposer la correspondance
 					</button>
 				</div>
@@ -186,89 +237,89 @@
 		{/if}
 	</Panel>
 {:else}
-	<!-- ÉTAPE 2 : l'état de la collecte, lu chez Openforms -->
-	<div class="mt-6 grid gap-5 lg:grid-cols-3">
-		<Panel title="État du formulaire">
-			<div class="flex flex-col gap-2">
-				<StatusBadge status={data.survey.open ? 'PUBLISHED' : 'ARCHIVED'} />
-				<p class="text-muted text-sm">
-					{data.survey.open ? 'Ouvert aux réponses.' : 'Fermé : aucune réponse ne peut entrer.'}
-				</p>
-				{#if data.survey.opensAt}
-					<p class="text-muted text-sm">Ouvre le {formatDate(data.survey.opensAt)}</p>
-				{/if}
-				{#if data.survey.closesAt}
-					<p class="text-muted text-sm">Ferme le {formatDate(data.survey.closesAt)}</p>
-				{/if}
-				{#if data.survey.maxResponses}
-					<p class="text-muted text-sm">
-						Quota : {formatCount(data.survey.maxResponses)} réponses
-					</p>
-				{/if}
-			</div>
-		</Panel>
-
-		<Panel title="Chez Openforms">
-			{#if data.live?.summary}
-				<p class="tabular text-3xl font-semibold">
-					{formatCount(data.live.summary.totalResponses)}
-				</p>
-				<p class="text-muted mt-1 text-sm">soumissions enregistrées, lues à l’instant</p>
-			{:else}
-				<p class="text-muted text-sm">{data.live?.countersFailure ?? 'Chiffres indisponibles.'}</p>
-			{/if}
-		</Panel>
-
-		<Panel title="Publié ici">
-			<p class="tabular text-3xl font-semibold">{formatCount(data.survey.mirrored)}</p>
-			{#if data.survey.mirrored > 0}
-				<a
-					href="/admin/sondages/{data.survey.id}/reponses"
-					class="text-coral-ink mt-1 inline-flex min-h-11 items-center text-sm underline"
-				>
-					Consulter les réponses
-				</a>
-			{/if}
-			{#if pending === null}
-				<p class="text-muted mt-1 text-sm">
-					Dernière synchronisation :
-					{data.survey.syncedAt ? formatDate(data.survey.syncedAt) : 'jamais'}
-				</p>
-			{:else if pending > 0}
-				<p class="mt-1 text-sm font-semibold">
-					{formatCount(pending)} réponse(s) pas encore reprise(s)
-				</p>
-			{:else}
-				<p class="text-muted mt-1 text-sm">À jour avec Openforms.</p>
-			{/if}
-		</Panel>
-	</div>
-
-	{#if data.live?.summary && data.live.summary.activity.length > 0}
-		<div class="mt-6">
-			<Panel
-				title="Activité"
-				description="Soumissions par jour, trente derniers jours, chez Openforms."
-			>
-				<TrendChart
-					points={data.live.summary.activity.map((point) => ({
-						key: point.date,
-						label: point.date,
-						count: point.count,
-						// Les chiffres d'Openforms ne passent pas par le seuil de
-						// k-anonymat : ils ne sont vus que par le back-office, et masquer
-						// un compteur de collecte a l'operateur qui pilote la collecte
-						// n'anonymiserait personne.
-						suppressed: false
-					}))}
-					caption="Soumissions par jour"
-				/>
-			</Panel>
-		</div>
+	<!--
+		L'etat de la correspondance se lit avant de synchroniser : une passe
+		lancee sans aucune question reliee echoue, et le motif n'apparaissait
+		qu'apres coup, dans le journal.
+	-->
+	{#if mapped === 0}
+		<Callout variant="warning" class="mb-5">
+			<p>
+				Aucune question n’est reliée à un champ. La synchronisation refusera de s’exécuter tant que
+				la <a href="#correspondance" class="underline">correspondance</a> n’est pas établie.
+			</p>
+		</Callout>
 	{/if}
 
+	<!-- ÉTAPE 2 : l'état de la collecte, lu chez Openforms -->
+	<dl
+		class="section-card divide-ink/10 grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+	>
+		<div class="p-4">
+			<dt class="text-muted text-sm font-semibold">Publié ici</dt>
+			<dd class="mt-1">
+				<p class="tabular text-3xl font-semibold">{formatCount(data.survey.mirrored)}</p>
+				{#if pending === null}
+					<p class="text-muted mt-1 text-sm">
+						Dernière synchronisation :
+						{data.survey.syncedAt ? formatDate(data.survey.syncedAt) : 'jamais'}
+					</p>
+				{:else if pending > 0}
+					<p class="text-warning mt-1 text-sm font-semibold">
+						{formatCount(pending)} réponse(s) pas encore reprise(s)
+					</p>
+				{:else}
+					<p class="text-muted mt-1 text-sm">À jour avec Openforms.</p>
+				{/if}
+				{#if data.survey.mirrored > 0}
+					<a
+						href="/admin/sondages/{data.survey.id}/reponses"
+						class="text-coral-ink inline-flex min-h-11 items-center text-sm underline"
+					>
+						Consulter les réponses
+					</a>
+				{/if}
+			</dd>
+		</div>
+
+		<div class="p-4">
+			<dt class="text-muted text-sm font-semibold">Chez Openforms</dt>
+			<dd class="mt-1">
+				{#if data.live?.summary}
+					<p class="tabular text-3xl font-semibold">
+						{formatCount(data.live.summary.totalResponses)}
+					</p>
+					<p class="text-muted mt-1 text-sm">soumissions enregistrées, lues à l’instant</p>
+				{:else}
+					<p class="text-muted text-sm">{data.live?.countersFailure ?? 'Chiffres indisponibles.'}</p>
+				{/if}
+			</dd>
+		</div>
+
+		<div class="p-4">
+			<dt class="text-muted text-sm font-semibold">Formulaire</dt>
+			<dd class="text-muted mt-1 flex flex-col items-start gap-1 text-sm">
+				<span class="badge {data.survey.open ? 'badge-success' : 'badge-neutral'}">
+					{data.survey.open ? 'Ouvert' : 'Fermé'}
+				</span>
+				<p>
+					{data.survey.open ? 'Ouvert aux réponses.' : 'Aucune réponse ne peut entrer.'}
+				</p>
+				{#if data.survey.opensAt}
+					<p>Ouvre le {formatDate(data.survey.opensAt)}</p>
+				{/if}
+				{#if data.survey.closesAt}
+					<p>Ferme le {formatDate(data.survey.closesAt)}</p>
+				{/if}
+				{#if data.survey.maxResponses}
+					<p>Quota : {formatCount(data.survey.maxResponses)} réponses</p>
+				{/if}
+			</dd>
+		</div>
+	</dl>
+
 	<!-- ÉTAPE 3 : la correspondance -->
-	<div class="mt-6">
+	<div id="correspondance" class="mt-6 scroll-mt-24">
 		<Panel
 			title="Correspondance des champs"
 			description="Quelle question de l’enquête reçoit quel champ du formulaire. Une question sans champ n’est jamais alimentée."
@@ -284,31 +335,15 @@
 					depuis la fiche du sondage.
 				</p>
 				<form method="POST" action="?/importQuestions" class="mt-4">
-					<button
-						type="submit"
-						class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-					>
+					<button type="submit" class="btn btn-tonal whitespace-normal">
 						Reprendre le questionnaire d’Openforms
 					</button>
 				</form>
 			{:else}
 				<form method="POST" action="?/map" class="flex flex-col gap-4">
-					<!--
-						L'etat de la correspondance se lit avant de synchroniser : une
-						passe lancee sans aucune question reliee echoue, et le motif
-						n'apparaissait qu'apres coup, dans le journal.
-					-->
-					{#if mapped === 0}
-						<p class="text-warning text-sm">
-							Aucune question n’est reliée à un champ. La synchronisation refusera de s’exécuter
-							tant que la correspondance n’est pas établie.
-						</p>
-					{:else}
-						<p class="text-muted text-sm">
-							{formatCount(mapped)} question(s) reliée(s) sur {formatCount(data.questions.length)}.
-							Une question sans champ n’est jamais alimentée.
-						</p>
-					{/if}
+					<p class="text-muted text-sm">
+						{formatCount(mapped)} question(s) reliée(s) sur {formatCount(data.questions.length)}.
+					</p>
 
 					{#if data.live && collectable.length === 0}
 						<p class="text-warning text-sm">
@@ -317,17 +352,14 @@
 						</p>
 					{/if}
 
-					<div class="flex flex-col gap-3">
+					<div class="divide-ink/10 divide-y">
 						{#each data.questions as question (question.id)}
-							<label class="grid gap-2 sm:grid-cols-[1fr_1fr] sm:items-center">
-								<span class="text-sm">
+							<label class="grid grid-cols-[minmax(0,1fr)] gap-2 py-3 sm:grid-cols-2 sm:items-center">
+								<span class="text-sm break-words">
 									<span class="font-semibold">{question.label}</span>
 									<span class="text-muted block text-xs">{question.code} · {question.type}</span>
 								</span>
-								<select
-									name="map:{question.code}"
-									class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
-								>
+								<select name="map:{question.code}" class="input">
 									<option value="">Aucun champ</option>
 									{#each collectable as field (field.key)}
 										<option value={field.key} selected={question.openformsKey === field.key}>
@@ -341,44 +373,31 @@
 									-->
 									{#if question.openformsKey && !collectable.some((f) => f.key === question.openformsKey)}
 										<option value={question.openformsKey} selected>
-											{question.openformsKey} — absent du formulaire actuel
+											{question.openformsKey}, absent du formulaire actuel
 										</option>
 									{/if}
 								</select>
 							</label>
 						{/each}
 					</div>
-					<div class="flex flex-wrap items-center gap-3">
-						<button
-							type="submit"
-							class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-						>
-							Enregistrer la correspondance
-						</button>
+					<div class="flex flex-wrap items-center gap-2">
+						<button type="submit" class="btn btn-tonal">Enregistrer la correspondance</button>
 						<!--
 							`formaction` plutot qu'un second formulaire : deux formulaires
 							imbriques sont invalides, et un formulaire voisin obligerait a
 							sortir le bouton du bloc auquel il se rapporte.
 						-->
-						<button
-							type="submit"
-							formaction="?/suggest"
-							class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium"
-						>
+						<button type="submit" formaction="?/suggest" class="btn btn-ghost">
 							Proposer une correspondance
 						</button>
-						<button
-							type="submit"
-							formaction="?/importQuestions"
-							class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium"
-						>
+						<button type="submit" formaction="?/importQuestions" class="btn btn-ghost">
 							Reprendre les champs manquants
 						</button>
-						<span class="text-muted text-xs">
-							La proposition compare les libellés et ne touche pas aux champs déjà associés. La
-							reprise crée les questions absentes, avec leurs modalités.
-						</span>
 					</div>
+					<p class="text-muted text-xs">
+						La proposition compare les libellés et ne touche pas aux champs déjà associés. La reprise
+						crée les questions absentes, avec leurs modalités.
+					</p>
 				</form>
 			{/if}
 		</Panel>
@@ -398,12 +417,10 @@
 			>
 				{#if data.unclaimed.length > 0}
 					<h3 class="text-sm font-semibold">Sans question ici</h3>
-					<ul class="mt-2 flex flex-col gap-2">
+					<ul class="divide-ink/10 mt-1 divide-y">
 						{#each data.unclaimed as field (field.key)}
-							<li
-								class="border-ink/12 flex flex-wrap items-center justify-between gap-2 border-t pt-2"
-							>
-								<span class="min-w-0 text-sm">
+							<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+								<span class="min-w-0 text-sm break-words">
 									{field.label}
 									<span class="text-muted block text-xs">{field.type} · {field.key}</span>
 								</span>
@@ -411,7 +428,8 @@
 									<input type="hidden" name="key" value={field.key} />
 									<button
 										type="submit"
-										class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center border px-3 py-1 text-xs font-medium"
+										class="btn btn-tonal btn-sm"
+										aria-label="Écarter « {field.label} »"
 									>
 										Écarter
 									</button>
@@ -423,12 +441,10 @@
 
 				{#if data.ignored.length > 0}
 					<h3 class="text-sm font-semibold {data.unclaimed.length > 0 ? 'mt-5' : ''}">Écartés</h3>
-					<ul class="mt-2 flex flex-col gap-2">
+					<ul class="divide-ink/10 mt-1 divide-y">
 						{#each data.ignored as field (field.key)}
-							<li
-								class="border-ink/12 flex flex-wrap items-center justify-between gap-2 border-t pt-2"
-							>
-								<span class="text-muted min-w-0 text-sm">
+							<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+								<span class="text-muted min-w-0 text-sm break-words">
 									{field.label}
 									{#if field.label !== field.key}<span class="block text-xs">{field.key}</span>{/if}
 								</span>
@@ -436,7 +452,8 @@
 									<input type="hidden" name="key" value={field.key} />
 									<button
 										type="submit"
-										class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center border px-3 py-1 text-xs font-medium"
+										class="btn btn-tonal btn-sm"
+										aria-label="Rétablir « {field.label} »"
 									>
 										Rétablir
 									</button>
@@ -449,196 +466,163 @@
 		</div>
 	{/if}
 
-	<!-- ÉTAPE 4 : synchroniser -->
-	<div class="mt-6 flex flex-wrap gap-3">
-		<form
-			method="POST"
-			action="?/sync"
-			use:enhance={() => {
-				syncing = true;
-				syncReport = null;
-
-				return async ({ result, update }) => {
-					if (result.type === 'success') {
-						const data = (result.data ?? {}) as {
-							message?: string;
-							outcome?: {
-								fetched: number;
-								created: number;
-								rejected: number;
-								newsletterSignups: number;
-							};
-						};
-						syncReport = {
-							ok: true,
-							message: data.message ?? 'Passe terminée.',
-							...data.outcome
-						};
-					} else if (result.type === 'failure') {
-						syncReport = {
-							ok: false,
-							message:
-								((result.data ?? {}) as { message?: string }).message ??
-								'La synchronisation a échoué.'
-						};
-					} else {
-						syncReport = { ok: false, message: 'La synchronisation n’a pas abouti.' };
-					}
-
-					syncing = false;
-					// `update` rafraichit les compteurs de la page : sans lui, l'ecart
-					// affiche resterait celui d'avant la passe.
-					await update({ reset: false });
-				};
-			}}
-		>
-			<button
-				type="submit"
-				disabled={syncing}
-				class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold disabled:opacity-60"
-			>
-				{syncing ? 'Synchronisation en cours…' : 'Synchroniser maintenant'}
-			</button>
-		</form>
-		<form method="POST" action="?/unlink">
-			<button
-				type="submit"
-				class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium"
-			>
-				Détacher le formulaire
-			</button>
-		</form>
-	</div>
-
-	{#if can(data.user, 'survey.delete') && data.survey.mirrored > 0}
+	{#if data.live?.summary && data.live.summary.activity.length > 0}
 		<div class="mt-6">
-			<Panel
-				title="Repartir de zéro"
-				description="Efface les {formatCount(
-					data.survey.mirrored
-				)} réponses reprises ici. Openforms les garde toutes : une nouvelle synchronisation les reprend avec la correspondance actuelle."
-			>
-				<p class="text-muted text-sm">
-					Utile après une correspondance corrigée : une réponse déjà reprise n'est jamais réécrite,
-					il faut donc l'effacer pour la relire. Le redressement est retiré avec elles, le journal
-					des synchronisations reste.
-				</p>
-				<button
-					type="button"
-					onclick={() => {
-						resetConfirm = '';
-						resetOpen = true;
-					}}
-					class="border-ink/25 text-danger press bg-paper rounded-pill mt-4 inline-flex min-h-11 items-center border px-4 py-2 text-sm font-semibold"
-				>
-					Réinitialiser les réponses
-				</button>
+			<Panel title="Activité" description="Soumissions par jour, trente derniers jours, chez Openforms.">
+				<TrendChart
+					points={data.live.summary.activity.map((point) => ({
+						key: point.date,
+						label: point.date,
+						count: point.count,
+						// Les chiffres d'Openforms ne passent pas par le seuil de
+						// k-anonymat : ils ne sont vus que par le back-office, et masquer
+						// un compteur de collecte a l'operateur qui pilote la collecte
+						// n'anonymiserait personne.
+						suppressed: false
+					}))}
+					caption="Soumissions par jour"
+				/>
 			</Panel>
 		</div>
 	{/if}
 
-	<div class="mt-6">
-		<Table
-			empty={data.syncs.length === 0}
-			emptyTitle="Aucune synchronisation"
-			emptyDescription="Lancez une première passe pour reprendre les réponses déjà collectées."
-		>
-			<!-- Pas de `<tr>` ici : `Table` pose deja la ligne d'entete autour de ce
-			     snippet. En imbriquer une seconde donnait un `<tr>` dans un `<tr>`,
-			     que le navigateur defait a sa facon — et l'hydratation ne retombait
-			     plus sur ses pieds. -->
-			{#snippet head()}
-				<th class="px-5 py-3 text-left">Quand</th>
-				<th class="px-3 py-3 text-left">Déclenchée</th>
-				<th class="px-3 py-3 text-left">Issue</th>
-				<th class="px-3 py-3 text-right">Lues</th>
-				<th class="px-3 py-3 text-right">Reprises</th>
-				<th class="px-3 py-3 text-right">Refusées</th>
-				<th class="px-5 py-3 text-right">Infolettre</th>
-			{/snippet}
+	<h2 class="mt-8 mb-3 text-base font-semibold">Journal des synchronisations</h2>
+	<Table
+		empty={data.syncs.length === 0}
+		emptyTitle="Aucune synchronisation"
+		emptyDescription="Lancez une première passe avec « Synchroniser maintenant » pour reprendre les réponses déjà collectées."
+	>
+		<!-- Pas de `<tr>` ici : `Table` pose deja la ligne d'entete autour de ce
+		     snippet. En imbriquer une seconde donnait un `<tr>` dans un `<tr>`,
+		     que le navigateur defait a sa facon — et l'hydratation ne retombait
+		     plus sur ses pieds. -->
+		{#snippet head()}
+			<th scope="col">Quand</th>
+			<th scope="col">Déclenchée</th>
+			<th scope="col">Issue</th>
+			<th scope="col" class="text-right!">Lues</th>
+			<th scope="col" class="text-right!">Reprises</th>
+			<th scope="col" class="text-right!">Refusées</th>
+			<th scope="col" class="text-right!">Infolettre</th>
+		{/snippet}
 
-			{#snippet body()}
-				{#each data.syncs as pass (pass.id)}
-					<tr class="border-ink/12 border-t align-top">
-						<td class="px-5 py-3 text-sm">{formatDate(pass.startedAt)}</td>
-						<td class="px-3 py-3 text-sm">
-							{TRIGGERS[pass.trigger] ?? pass.trigger}
-							{#if pass.author}<span class="text-muted block text-xs">{pass.author}</span>{/if}
-						</td>
-						<td class="px-3 py-3">
-							<StatusBadge status={pass.status} />
-							{#if pass.message}
-								<p class="text-muted mt-1 max-w-md text-xs">{pass.message}</p>
-							{/if}
-						</td>
-						<td class="tabular px-3 py-3 text-right text-sm">{formatCount(pass.fetched)}</td>
-						<td class="tabular px-3 py-3 text-right text-sm">{formatCount(pass.created)}</td>
-						<td class="tabular px-3 py-3 text-right text-sm">
-							{formatCount(pass.rejected)}
-							{#if pass.errors.length > 0}
-								<!--
+		{#snippet body()}
+			{#each data.syncs as pass (pass.id)}
+				<tr class="align-top">
+					<td>{formatDate(pass.startedAt)}</td>
+					<td>
+						{TRIGGERS[pass.trigger] ?? pass.trigger}
+						{#if pass.author}<span class="text-muted block text-xs">{pass.author}</span>{/if}
+					</td>
+					<td>
+						<span class="badge {OUTCOMES[pass.status]?.badge ?? 'badge-neutral'}">
+							{OUTCOMES[pass.status]?.label ?? pass.status}
+						</span>
+						{#if pass.message}
+							<p class="text-muted mt-1 max-w-md text-xs">{pass.message}</p>
+						{/if}
+					</td>
+					<td class="tabular text-right">{formatCount(pass.fetched)}</td>
+					<td class="tabular text-right">{formatCount(pass.created)}</td>
+					<td class="tabular text-right">
+						{formatCount(pass.rejected)}
+						{#if pass.errors.length > 0}
+							<!--
 								Les rejets sont replies mais presents : une synchronisation ne
 								masque jamais un refus, elle evite seulement d'en noyer la liste.
 							-->
-								<details class="mt-2 text-left">
-									<summary class="cursor-pointer text-xs font-semibold">Voir les motifs</summary>
-									<ul class="mt-2 flex flex-col gap-1">
-										{#each pass.errors as rejection (rejection.submission + rejection.field)}
-											{@const fix = missingModalityFix(rejection)}
-											<li class="text-muted text-xs">
-												<span class="font-semibold"
-													>{fieldLabels.get(rejection.field) ?? rejection.field}</span
-												>
-												= « {rejection.value} » — {rejection.reason}
-												{#if fix}
-													<!--
-														Corriger a la main demandait de deviner quelle
-														question editer, y aller, puis retaper le libelle
-														exact — trois occasions de se tromper pour une seule
-														option manquante. Le bouton poste directement sur la
-														fiche de la question, sans quitter cet ecran.
-													-->
-													{#if addedModalities.has(fix.key)}
-														<p class="mt-1 font-medium">
-															« {fix.label} » ajoutée — resynchronisez pour reprendre cette ligne.
-														</p>
-													{:else}
-														<form
-															method="POST"
-															action="/admin/sondages/{data.survey
-																.id}/questions/{fix.questionId}?/addOption"
-															use:enhance={() => {
-																return async ({ result, update }) => {
-																	if (result.type === 'success') addedModalities.add(fix.key);
-																	await update();
-																};
-															}}
-															class="mt-1"
+							<details class="text-left">
+								<summary
+									class="flex min-h-11 cursor-pointer items-center justify-end text-xs font-semibold whitespace-nowrap"
+								>
+									Voir les motifs
+								</summary>
+								<ul class="mt-1 flex min-w-56 flex-col gap-2">
+									{#each pass.errors as rejection (rejection.submission + rejection.field)}
+										{@const fix = missingModalityFix(rejection)}
+										<li class="text-muted text-xs">
+											<span class="font-semibold"
+												>{fieldLabels.get(rejection.field) ?? rejection.field}</span
+											>
+											= « {rejection.value} » : {rejection.reason}
+											{#if fix}
+												<!--
+													Corriger a la main demandait de deviner quelle
+													question editer, y aller, puis retaper le libelle
+													exact — trois occasions de se tromper pour une seule
+													option manquante. Le bouton poste directement sur la
+													fiche de la question, sans quitter cet ecran.
+												-->
+												{#if addedModalities.has(fix.key)}
+													<p class="mt-1 font-medium">
+														« {fix.label} » ajoutée. Resynchronisez pour reprendre cette ligne.
+													</p>
+												{:else}
+													<form
+														method="POST"
+														action="/admin/sondages/{data.survey
+															.id}/questions/{fix.questionId}?/addOption"
+														use:enhance={() => {
+															return async ({ result, update }) => {
+																if (result.type === 'success') addedModalities.add(fix.key);
+																await update();
+															};
+														}}
+														class="mt-1"
+													>
+														<input type="hidden" name="label" value={fix.label} />
+														<button
+															type="submit"
+															class="btn btn-tonal btn-sm text-left whitespace-normal"
 														>
-															<input type="hidden" name="label" value={fix.label} />
-															<button
-																type="submit"
-																class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-6 items-center border px-2 py-0.5 text-xs font-medium"
-															>
-																Ajouter « {fix.label} » comme modalité
-															</button>
-														</form>
-													{/if}
+															Ajouter « {fix.label} » comme modalité
+														</button>
+													</form>
 												{/if}
-											</li>
-										{/each}
-									</ul>
-								</details>
-							{/if}
-						</td>
-						<td class="tabular px-5 py-3 text-right text-sm">
-							{formatCount(pass.newsletterSignups)}
-						</td>
-					</tr>
-				{/each}
-			{/snippet}
-		</Table>
-	</div>
+											{/if}
+										</li>
+									{/each}
+								</ul>
+							</details>
+						{/if}
+					</td>
+					<td class="tabular text-right">{formatCount(pass.newsletterSignups)}</td>
+				</tr>
+			{/each}
+		{/snippet}
+	</Table>
+
+	<!-- Les gestes qui defont, a part et en dernier. -->
+	<section aria-labelledby="zone-defaire" class="border-ink/10 mt-10 border-t pt-6">
+		<h2 id="zone-defaire" class="text-base font-semibold">Détacher ou repartir de zéro</h2>
+
+		<p class="text-muted mt-2 max-w-2xl text-sm">
+			Détacher le formulaire arrête la collecte vers cette enquête. Les réponses déjà reprises
+			restent publiées.
+		</p>
+		<form method="POST" action="?/unlink" class="mt-3">
+			<button type="submit" class="btn btn-danger">Détacher le formulaire</button>
+		</form>
+
+		{#if can(data.user, 'survey.delete') && data.survey.mirrored > 0}
+			<p class="text-muted mt-5 max-w-2xl text-sm">
+				Réinitialiser efface les {formatCount(data.survey.mirrored)} réponses reprises ici. Openforms les
+				garde toutes : une nouvelle synchronisation les reprend avec la correspondance actuelle. Utile
+				après une correspondance corrigée, car une réponse déjà reprise n'est jamais réécrite. Le
+				redressement est retiré avec elles, le journal des synchronisations reste.
+			</p>
+			<button
+				type="button"
+				onclick={() => {
+					resetConfirm = '';
+					resetOpen = true;
+				}}
+				class="btn btn-danger mt-3"
+			>
+				Réinitialiser les réponses
+			</button>
+		{/if}
+	</section>
 {/if}
 
 <!--
@@ -668,22 +652,24 @@
 			<p class={syncReport.ok ? '' : 'text-danger'}>{syncReport.message}</p>
 
 			{#if syncReport.fetched !== undefined}
-				<dl class="border-ink/12 mt-4 grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4">
+				<dl class="border-ink/10 mt-4 grid grid-cols-2 gap-3 border-t pt-4">
 					<div>
 						<dt class="text-muted text-xs">Lues chez Openforms</dt>
-						<dd class="font-display text-2xl">{formatCount(syncReport.fetched)}</dd>
+						<dd class="tabular text-2xl font-semibold">{formatCount(syncReport.fetched)}</dd>
 					</div>
 					<div>
 						<dt class="text-muted text-xs">Reprises ici</dt>
-						<dd class="font-display text-2xl">{formatCount(syncReport.created ?? 0)}</dd>
+						<dd class="tabular text-2xl font-semibold">{formatCount(syncReport.created ?? 0)}</dd>
 					</div>
 					<div>
 						<dt class="text-muted text-xs">Refusées</dt>
-						<dd class="font-display text-2xl">{formatCount(syncReport.rejected ?? 0)}</dd>
+						<dd class="tabular text-2xl font-semibold">{formatCount(syncReport.rejected ?? 0)}</dd>
 					</div>
 					<div>
 						<dt class="text-muted text-xs">Ajoutées à l'infolettre</dt>
-						<dd class="font-display text-2xl">{formatCount(syncReport.newsletterSignups ?? 0)}</dd>
+						<dd class="tabular text-2xl font-semibold">
+							{formatCount(syncReport.newsletterSignups ?? 0)}
+						</dd>
 					</div>
 				</dl>
 
@@ -691,8 +677,7 @@
 					<!-- Un rejet ne se tait pas : le journal en donne la soumission, le
 					     champ et la valeur fautive, juste sous cette fenetre. -->
 					<p class="text-muted mt-3 text-xs">
-						Le motif de chaque refus est détaillé dans le journal des synchronisations, en bas de
-						cette page.
+						Le motif de chaque refus est détaillé dans le journal des synchronisations de cette page.
 					</p>
 				{/if}
 			{/if}
@@ -700,12 +685,7 @@
 	</div>
 
 	{#snippet footer()}
-		<button
-			type="button"
-			disabled={syncing}
-			onclick={() => (syncReport = null)}
-			class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium disabled:opacity-60"
-		>
+		<button type="button" disabled={syncing} onclick={() => (syncReport = null)} class="btn btn-tonal">
 			Fermer
 		</button>
 	{/snippet}
@@ -736,36 +716,38 @@
 			l'enquête est publiée, ses résultats resteront vides jusqu'à la prochaine reprise.
 		</p>
 
-		<label class="flex flex-col gap-1.5">
-			<span class="font-semibold">Recopiez l'adresse de l'enquête pour confirmer</span>
-			<code class="bg-cream w-fit rounded px-1.5 py-0.5 text-xs">{data.survey.slug}</code>
+		<label class="field">
+			<span class="field-label">
+				Recopiez l'adresse de l'enquête pour confirmer&nbsp;:
+				<code class="font-semibold break-all">{data.survey.slug}</code>
+			</span>
 			<input
 				name="confirm"
 				bind:value={resetConfirm}
 				autocomplete="off"
 				spellcheck="false"
-				class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
+				class="input"
 			/>
 		</label>
 
 		<label class="flex min-h-11 items-center gap-2">
-			<input type="checkbox" name="resync" checked class="size-4" />
+			<input type="checkbox" name="resync" checked class="accent-ink size-4" />
 			<span>Resynchroniser aussitôt depuis Openforms</span>
 		</label>
 
-		<div class="border-ink/12 flex justify-end gap-2 border-t pt-4">
+		<div class="border-ink/10 flex flex-wrap justify-end gap-2 border-t pt-4">
 			<button
 				type="button"
 				disabled={resetting}
 				onclick={() => (resetOpen = false)}
-				class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium disabled:opacity-60"
+				class="btn btn-ghost"
 			>
 				Annuler
 			</button>
 			<button
 				type="submit"
 				disabled={resetting || resetConfirm.trim() !== data.survey.slug}
-				class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold disabled:opacity-40"
+				class="btn btn-danger"
 			>
 				{resetting ? 'Réinitialisation en cours…' : 'Effacer les réponses'}
 			</button>
