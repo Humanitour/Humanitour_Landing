@@ -30,7 +30,7 @@
 <PageHeader
 	title={data.item.title}
 	breadcrumb={[{ label: 'Médiathèque', href: '/admin/medias' }]}
-	description="{data.type.label}, publié sur /medias/{data.item.slug}"
+	description="{data.type.label}, adresse publique /medias/{data.item.slug}"
 >
 	{#snippet actions()}
 		<StatusBadge status={data.item.status} />
@@ -39,46 +39,32 @@
 
 <Flash message={form?.message} />
 
-<form method="POST" action="?/save" use:enhance class="grid gap-6 lg:grid-cols-[1fr_20rem]">
-	<div class="flex flex-col gap-6">
+<form method="POST" action="?/save" use:enhance class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+	<div class="flex min-w-0 flex-col gap-6">
 		<Panel title="Contenu">
 			<div class="flex flex-col gap-4">
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Titre</span>
-					<input
-						name="title"
-						required
-						value={data.item.title}
-						disabled={!editable}
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
-					/>
+				<label class="field">
+					<span class="field-label">Titre</span>
+					<input name="title" required value={data.item.title} disabled={!editable} class="input" />
 				</label>
 
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Accroche</span>
-					<span class="text-muted text-xs">
-						Affichee sur la carte du media et dans les partages.
+				<label class="field">
+					<span class="field-label">Accroche</span>
+					<span class="field-hint -mt-1 mb-1.5">
+						Affichée sur la carte du média et dans les partages.
 					</span>
-					<textarea
-						name="excerpt"
-						rows="2"
-						disabled={!editable}
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
+					<textarea name="excerpt" rows="2" disabled={!editable} class="input"
 						>{data.item.excerpt ?? ''}</textarea
 					>
 				</label>
 
 				{#if data.type.hasBody}
-					<label class="flex flex-col gap-1.5">
-						<span class="text-sm font-semibold">Corps de l'article</span>
-						<span class="text-muted text-xs">
-							Texte simple. Les sauts de ligne sont conserves, le HTML n'est pas interprete.
+					<label class="field">
+						<span class="field-label">Corps de l'article</span>
+						<span class="field-hint -mt-1 mb-1.5">
+							Texte simple. Les sauts de ligne sont conservés, le HTML n'est pas interprété.
 						</span>
-						<textarea
-							name="body"
-							rows="16"
-							disabled={!editable}
-							class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
+						<textarea name="body" rows="16" disabled={!editable} class="input"
 							>{data.item.body ?? ''}</textarea
 						>
 					</label>
@@ -90,19 +76,15 @@
 			<Panel title="Champs propres à {data.type.label.toLowerCase()}">
 				<div class="flex flex-col gap-4">
 					{#each data.type.fields as field (field.name)}
-						<label class="flex flex-col gap-1.5">
-							<span class="text-sm font-semibold">
+						<label class="field">
+							<span class="field-label">
 								{field.label}
-								{#if field.required}<span class="text-danger">*</span>{/if}
+								{#if field.required}<span class="field-required">*</span>{/if}
 							</span>
-							{#if field.help}<span class="text-muted text-xs">{field.help}</span>{/if}
+							{#if field.help}<span class="field-hint -mt-1 mb-1.5">{field.help}</span>{/if}
 
 							{#if field.type === 'textarea'}
-								<textarea
-									name="data.{field.name}"
-									rows="6"
-									disabled={!editable}
-									class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
+								<textarea name="data.{field.name}" rows="6" disabled={!editable} class="input"
 									>{field.value}</textarea
 								>
 							{:else}
@@ -111,16 +93,16 @@
 									name="data.{field.name}"
 									value={field.value}
 									disabled={!editable}
-									class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
+									class="input"
 								/>
 							{/if}
 						</label>
 					{/each}
 
 					{#if data.item.kind === 'VIDEO'}
-						<p class="text-muted text-xs">
-							Hebergeurs acceptes : {data.providers.join(', ')}. L'adresse d'integration est
-							reconstruite par nos soins : aucun parametre de suivi de l'adresse d'origine n'est
+						<p class="field-hint">
+							Hébergeurs acceptés : {data.providers.join(', ')}. L'adresse d'intégration est
+							reconstruite par nos soins : aucun paramètre de suivi de l'adresse d'origine n'est
 							conservé.
 						</p>
 					{/if}
@@ -129,82 +111,65 @@
 		{/if}
 	</div>
 
-	<aside class="flex flex-col gap-6">
+	<aside class="flex min-w-0 flex-col gap-6">
 		<Panel title="Publication">
 			<div class="flex flex-col gap-4">
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Date de publication</span>
-					<span class="text-muted text-xs">
-						Une date future programme la parution : le media apparaitra de lui-meme.
+				<label class="field">
+					<span class="field-label">Date de publication</span>
+					<span class="field-hint -mt-1 mb-1.5">
+						Une date future programme la parution : le média apparaîtra de lui-même.
 					</span>
 					<input
 						type="datetime-local"
 						name="publishedAt"
 						value={dateTimeValue(data.item.publishedAt)}
 						disabled={!editable}
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
+						class="input"
 					/>
 				</label>
 
 				{#if editable}
-					<button
-						type="submit"
-						class="bg-ink text-paper press rounded-pill px-5 py-2.5 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
-					>
-						Enregistrer
-					</button>
+					<button type="submit" class="btn btn-primary btn-full">Enregistrer</button>
 				{/if}
 			</div>
 
 			{#snippet footer()}
 				{#if can(data.user, 'media.publish')}
-					<div class="flex flex-wrap gap-2">
-						{#if data.item.status === 'PUBLISHED' || data.item.status === 'SCHEDULED'}
-							<button
-								type="submit"
-								formaction="?/unpublish"
-								class="border-ink/25 press bg-paper rounded-pill border px-4 py-2 text-xs font-medium min-h-11 inline-flex items-center justify-center"
-							>
-								Repasser en brouillon
-							</button>
-						{:else}
-							<button
-								type="submit"
-								formaction="?/publish"
-								class="bg-ink text-paper press rounded-pill px-4 py-2 text-xs font-semibold min-h-11 inline-flex items-center justify-center"
-							>
-								Publier
-							</button>
-						{/if}
-					</div>
+					{#if data.item.status === 'PUBLISHED' || data.item.status === 'SCHEDULED'}
+						<button type="submit" formaction="?/unpublish" class="btn btn-ghost btn-full">
+							Repasser en brouillon
+						</button>
+					{:else}
+						<button type="submit" formaction="?/publish" class="btn btn-tonal btn-full">
+							Publier
+						</button>
+						<p class="field-hint mt-2">
+							Publier ne sauvegarde que la date : enregistrez d'abord vos modifications.
+						</p>
+					{/if}
 				{/if}
 			{/snippet}
 		</Panel>
 
 		<Panel title="Illustration">
 			<div class="flex flex-col gap-4">
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Adresse de l'image</span>
+				<label class="field">
+					<span class="field-label">Adresse de l'image</span>
 					<input
 						type="url"
 						name="coverUrl"
 						value={data.item.coverUrl ?? ''}
 						disabled={!editable}
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
+						class="input"
 					/>
 				</label>
 
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Description de l'image</span>
-					<span class="text-muted text-xs">
-						Lue par les lecteurs d'ecran. Laissez vide si l'image est purement decorative.
+				<label class="field">
+					<span class="field-label">Description de l'image</span>
+					<span class="field-hint -mt-1 mb-1.5">
+						Lue par les lecteurs d'écran. Laissez vide si l'image est purement décorative.
 					</span>
-					<input
-						name="coverAlt"
-						value={data.item.coverAlt ?? ''}
-						disabled={!editable}
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
-					/>
+					<input name="coverAlt" value={data.item.coverAlt ?? ''} disabled={!editable} class="input" />
 				</label>
 
 				{#if data.item.coverUrl}
@@ -218,15 +183,10 @@
 		</Panel>
 
 		<Panel title="Mots-clés">
-			<label class="flex flex-col gap-1.5">
-				<span class="sr-only">Mots-cles</span>
-				<span class="text-muted text-xs">Separes par des virgules.</span>
-				<input
-					name="tags"
-					value={data.item.tags}
-					disabled={!editable}
-					class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
-				/>
+			<label class="field">
+				<span class="sr-only">Mots-clés</span>
+				<span class="field-hint mb-1.5">Séparés par des virgules.</span>
+				<input name="tags" value={data.item.tags} disabled={!editable} class="input" />
 			</label>
 		</Panel>
 	</aside>
@@ -240,11 +200,7 @@
 	-->
 	<div class="border-ink/12 mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
 		<p class="text-muted text-sm">Supprimer ce média le retire aussi de la médiathèque publique.</p>
-		<button
-			type="button"
-			onclick={() => (confirmingDelete = true)}
-			class="border-ink/25 text-danger bg-paper press rounded-pill border px-4 py-2 text-sm font-medium min-h-11 inline-flex items-center justify-center"
-		>
+		<button type="button" onclick={() => (confirmingDelete = true)} class="btn btn-danger">
 			Supprimer ce média
 		</button>
 	</div>
@@ -267,18 +223,10 @@
 				.item.slug}. Rien n'est récupérable.
 		</p>
 		{#snippet footer()}
-			<button
-				type="button"
-				onclick={() => (confirmingDelete = false)}
-				class="border-ink/25 press bg-paper rounded-pill border px-4 py-2 text-sm font-medium min-h-11 inline-flex items-center justify-center"
-			>
+			<button type="button" onclick={() => (confirmingDelete = false)} class="btn btn-ghost">
 				Annuler
 			</button>
-			<button
-				type="button"
-				onclick={() => deleteForm?.requestSubmit()}
-				class="text-danger border-ink/25 press bg-paper rounded-pill border px-4 py-2 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
-			>
+			<button type="button" onclick={() => deleteForm?.requestSubmit()} class="btn btn-danger">
 				Supprimer définitivement
 			</button>
 		{/snippet}

@@ -85,8 +85,8 @@
 		return () => handle.destroy();
 	});
 
-	const TOOL =
-		'border-ink/25 bg-paper press rounded-field inline-flex min-h-11 min-w-11 items-center justify-center border px-3 text-sm font-medium disabled:opacity-30';
+	/* Fond opaque : ces boutons flottent sur la page, quelle que soit sa couleur. */
+	const TOOL = 'btn btn-sm bg-paper border-ink/25 min-h-11 min-w-11';
 </script>
 
 <!--
@@ -172,7 +172,7 @@
 			{#if confirming}
 				<button
 					type="button"
-					class="bg-danger text-paper press rounded-field inline-flex min-h-11 items-center px-3 text-sm font-semibold"
+					class="btn btn-sm bg-danger text-paper min-h-11"
 					onclick={() => {
 						confirming = false;
 						onremove();
@@ -182,7 +182,7 @@
 				</button>
 				<button type="button" class={TOOL} onclick={() => (confirming = false)}>Annuler</button>
 			{:else}
-				<button type="button" class="{TOOL} text-danger" onclick={() => (confirming = true)}>
+				<button type="button" class="{TOOL} text-danger ml-2" onclick={() => (confirming = true)}>
 					Supprimer
 				</button>
 			{/if}

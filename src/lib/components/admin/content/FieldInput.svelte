@@ -56,12 +56,12 @@
 		{disabled}
 	/>
 {:else}
-	<label class="flex flex-col gap-1.5">
-		<span class="text-sm font-semibold">
+	<label class="field">
+		<span class="field-label">
 			{field.label}
-			{#if field.required}<span class="text-danger">*</span>{/if}
+			{#if field.required}<span class="field-required">*</span>{/if}
 		</span>
-		{#if field.help}<span class="text-muted text-xs">{field.help}</span>{/if}
+		{#if field.help}<span class="field-hint -mt-1 mb-1.5">{field.help}</span>{/if}
 
 		{#if field.type === 'choice'}
 			<!--
@@ -70,29 +70,20 @@
 				sans fond. Le registre en donne les options, le rendu retombe sur son
 				repli si l'une disparait.
 			-->
-			<select
-				{name}
-				{disabled}
-				class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
-			>
+			<select {name} {disabled} class="input">
 				{#each field.options as option (option.value)}
 					<option value={option.value} selected={text === option.value}>{option.label}</option>
 				{/each}
 			</select>
 		{:else if field.type === 'textarea'}
-			<textarea
-				{name}
-				rows="3"
-				{disabled}
-				class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2">{text}</textarea
-			>
+			<textarea {name} rows="3" {disabled} class="input">{text}</textarea>
 		{:else}
 			<input
 				{name}
 				type={field.type === 'number' ? 'number' : 'text'}
 				value={text}
 				{disabled}
-				class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
+				class="input"
 			/>
 		{/if}
 	</label>

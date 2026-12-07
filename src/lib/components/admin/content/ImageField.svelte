@@ -147,13 +147,13 @@
 	}
 </script>
 
-<fieldset class="border-ink/12 rounded-field flex flex-col gap-3 border p-4">
+<fieldset class="border-ink/12 rounded-field flex min-w-0 flex-col gap-3 border p-3 sm:p-4">
 	<legend class="px-1 text-sm font-semibold">
 		{label}
-		{#if required}<span class="text-danger">*</span>{/if}
+		{#if required}<span class="field-required">*</span>{/if}
 	</legend>
 
-	{#if help}<p class="text-muted -mt-1 text-xs">{help}</p>{/if}
+	{#if help}<p class="field-hint -mt-1">{help}</p>{/if}
 
 	<div class="flex flex-wrap items-start gap-4">
 		<!--
@@ -207,16 +207,16 @@
 					type="button"
 					onclick={() => fileInput?.click()}
 					disabled={uploading}
-					class="border-ink/25 bg-paper press rounded-pill min-h-11 border px-3 text-xs font-semibold disabled:opacity-60"
+					class="btn btn-tonal btn-sm"
 				>
 					Importer
 				</button>
 			{/if}
 		</div>
 
-		<div class="flex min-w-56 flex-1 flex-col gap-3">
-			<label class="flex flex-col gap-1.5">
-				<span class="text-sm font-semibold">Adresse de l’image</span>
+		<div class="flex min-w-40 flex-1 flex-col gap-3">
+			<label class="field">
+				<span class="field-label">Adresse de l’image</span>
 				<input
 					bind:this={srcInput}
 					name="{name}.src"
@@ -226,7 +226,7 @@
 					list={listId}
 					{disabled}
 					placeholder="/photos/IMG_2316.JPG"
-					class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
+					class="input"
 				/>
 			</label>
 
@@ -249,19 +249,14 @@
 				{/each}
 			</datalist>
 
-			<label class="flex flex-col gap-1.5">
-				<span class="text-sm font-semibold">
-					Description de l’image <span class="text-danger">*</span>
+			<label class="field">
+				<span class="field-label">
+					Description de l’image <span class="field-required">*</span>
 				</span>
-				<span class="text-muted text-xs">
+				<span class="field-hint -mt-1 mb-1.5">
 					Ce qu’on voit, pour qui ne voit pas l’image. Une image sans description ne se publie pas.
 				</span>
-				<textarea
-					name="{name}.alt"
-					rows="2"
-					bind:value={alt}
-					{disabled}
-					class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"></textarea>
+				<textarea name="{name}.alt" rows="2" bind:value={alt} {disabled} class="input"></textarea>
 			</label>
 		</div>
 	</div>
@@ -273,25 +268,13 @@
 		restent modifiables pour une image hebergee ailleurs.
 	-->
 	<div class="flex flex-wrap gap-3">
-		<label class="flex flex-col gap-1">
-			<span class="text-muted text-xs">Largeur d’origine</span>
-			<input
-				name="{name}.width"
-				type="number"
-				bind:value={width}
-				{disabled}
-				class="border-ink/20 bg-paper rounded-field min-h-11 w-28 border px-3 py-2"
-			/>
+		<label class="field">
+			<span class="field-hint mb-1">Largeur d’origine</span>
+			<input name="{name}.width" type="number" bind:value={width} {disabled} class="input w-28" />
 		</label>
-		<label class="flex flex-col gap-1">
-			<span class="text-muted text-xs">Hauteur d’origine</span>
-			<input
-				name="{name}.height"
-				type="number"
-				bind:value={height}
-				{disabled}
-				class="border-ink/20 bg-paper rounded-field min-h-11 w-28 border px-3 py-2"
-			/>
+		<label class="field">
+			<span class="field-hint mb-1">Hauteur d’origine</span>
+			<input name="{name}.height" type="number" bind:value={height} {disabled} class="input w-28" />
 		</label>
 	</div>
 
