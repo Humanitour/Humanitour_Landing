@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '$components/admin/EmptyState.svelte';
 	import Panel from '$components/admin/Panel.svelte';
 	import type { NoteRun } from '$lib/server/survey/weighting-note';
 	import type { PageData } from './$types';
@@ -14,12 +15,14 @@
 			>{:else if run.style === 'sub'}<sub>{run.text}</sub>{:else}{run.text}{/if}{/each}{/snippet}
 
 {#if !data.note}
-	<Panel title="Rapport et export">
-		<p class="text-sm">
-			La note méthodologique et le fichier des poids décrivent un calcul qui a eu lieu.
-			<a href="{base}/calcul" class="text-coral-ink underline">Lancez le calcul</a> pour les obtenir.
-		</p>
-	</Panel>
+	<EmptyState
+		title="Pas encore de rapport"
+		description="La note méthodologique et le fichier des poids décrivent un calcul qui a eu lieu. Lancez-le pour les obtenir."
+	>
+		{#snippet action()}
+			<a href="{base}/calcul" class="btn btn-primary">Lancer le calcul</a>
+		{/snippet}
+	</EmptyState>
 {:else}
 	{@const note = data.note}
 	<div class="flex flex-col gap-6">
@@ -28,24 +31,16 @@
 			description="La note méthodologique se télécharge en PDF, à la charte de l'association : c'est le document à remettre à un partenaire. Le fichier des poids donne, pour chaque répondant, sa modalité sur chaque variable de calage et son poids à six décimales : de quoi refaire tous les chiffres redressés dans R, Python ou un tableur."
 		>
 			<div class="flex flex-wrap gap-3">
-				<a
-					href="{base}/rapport/note.pdf"
-					download
-					class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-5 py-2.5 text-sm font-semibold"
-				>
+				<a href="{base}/rapport/note.pdf" download class="btn btn-primary max-w-full whitespace-normal">
 					Télécharger la note (PDF, version {note.version})
 				</a>
-				<a
-					href="{base}/rapport/poids.csv"
-					download
-					class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-5 py-2.5 text-sm font-semibold"
-				>
+				<a href="{base}/rapport/poids.csv" download class="btn btn-tonal max-w-full whitespace-normal">
 					Télécharger les poids (CSV, version {note.version})
 				</a>
 			</div>
 		</Panel>
 
-		<article class="panel p-6 sm:p-10" aria-labelledby="note-title">
+		<article class="section-card p-5 sm:p-10" aria-labelledby="note-title">
 			<header class="border-ink/12 mb-8 border-b pb-6">
 				<p class="text-muted text-sm">{note.eyebrow}</p>
 				<h2 id="note-title" class="mt-2 text-2xl font-bold">
