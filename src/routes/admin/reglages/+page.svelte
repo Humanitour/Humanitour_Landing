@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { Callout } from '@kotbo/ui';
 	import Flash from '$components/admin/Flash.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
 	import Panel from '$components/admin/Panel.svelte';
@@ -20,45 +21,48 @@
 		title="Seuil d'anonymat"
 		description="Tout agrégat portant sur moins de répondants que ce seuil est masqué, sur le site comme dans l'API."
 	>
-		<form method="POST" use:enhance class="flex flex-col gap-4">
-			<label class="flex flex-col gap-1.5">
-				<span class="text-sm font-semibold">Nombre minimal de répondants</span>
-				<span class="text-muted text-xs">
-					Défaut : {data.defaultThreshold}, la norme de diffusion des données locales. Le baisser
-					augmente le risque qu'un croisement fin permette de reconnaître quelqu'un. À 0, aucun
-					effectif n'est masqué.
-				</span>
+		<!-- `reset: false` : le reset du formulaire ramenerait l'ancien seuil a l'ecran. -->
+		<form
+			method="POST"
+			use:enhance={() =>
+				({ update }) =>
+					update({ reset: false })}
+			class="flex flex-col gap-4"
+		>
+			<div class="field">
+				<label for="seuil" class="field-label">Nombre minimal de répondants</label>
 				<input
+					id="seuil"
 					type="number"
 					name="threshold"
 					min="0"
 					required
 					value={data.threshold}
-					class="border-ink/20 bg-paper w-32 rounded-field border px-3 py-2 min-h-11"
+					aria-describedby="seuil-aide"
+					class="input w-32!"
 				/>
-			</label>
-
-			<p class="border-coral/40 bg-coral-wash rounded-field border px-4 py-3 text-sm">
-				Le masquage s'applique dans la couche d'agrégation, pas à l'affichage : un chiffre masqué
-				ne peut donc pas fuiter par un export ou par l'API. Une seconde passe masque une case
-				supplémentaire quand la première se retrouverait par soustraction.
-			</p>
-
-			<div>
-				<button
-					type="submit"
-					class="bg-ink text-paper press rounded-pill px-5 py-2.5 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
-				>
-					Enregistrer
-				</button>
+				<p id="seuil-aide" class="field-hint">
+					Défaut : {data.defaultThreshold}, la norme de diffusion des données locales. Le baisser
+					augmente le risque qu'un croisement fin permette de reconnaître quelqu'un. À 0, aucun
+					effectif n'est masqué.
+				</p>
 			</div>
 
-			{#if data.updatedAt}
-				<p class="text-muted text-xs">
-					Dernière modification le {formatDate(data.updatedAt)}
-					{#if data.updatedBy}par {data.updatedBy}{/if}.
-				</p>
-			{/if}
+			<Callout>
+				Le masquage s'applique dans la couche d'agrégation, pas à l'affichage : un chiffre masqué ne
+				peut donc pas fuiter par un export ou par l'API. Une seconde passe masque une case
+				supplémentaire quand la première se retrouverait par soustraction.
+			</Callout>
+
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<button type="submit" class="btn btn-primary">Enregistrer</button>
+				{#if data.updatedAt}
+					<p class="text-muted text-xs">
+						Dernière modification le {formatDate(data.updatedAt)}
+						{#if data.updatedBy}par {data.updatedBy}{/if}.
+					</p>
+				{/if}
+			</div>
 		</form>
 	</Panel>
 </div>

@@ -10,7 +10,6 @@
 
 	const values = $derived(form && 'values' in form ? form.values : undefined);
 	const label = (kind: string) => data.kinds.find((entry) => entry.value === kind)?.label;
-	const field = 'border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11';
 </script>
 
 <svelte:head><title>Redirections, back-office</title></svelte:head>
@@ -28,59 +27,60 @@
 		description="« Temporaire » en cas de doute : un navigateur garde une redirection définitive en mémoire, même après sa suppression ici. Une règle prend la place de la page qui existait à l’adresse de départ."
 	>
 		<form method="POST" action="?/create" use:enhance class="flex flex-wrap items-end gap-3">
-			<label class="flex min-w-56 flex-1 flex-col gap-1.5">
-				<span class="text-sm font-semibold">Adresse de départ</span>
-				<input name="from" required placeholder="/a" value={values?.from ?? ''} class={field} />
+			<label class="field w-full sm:w-auto sm:flex-1">
+				<span class="field-label">Adresse de départ</span>
+				<input name="from" required placeholder="/a" value={values?.from ?? ''} class="input" />
 			</label>
-			<label class="flex min-w-56 flex-1 flex-col gap-1.5">
-				<span class="text-sm font-semibold">Adresse d’arrivée</span>
-				<input name="to" required placeholder="/b" value={values?.to ?? ''} class={field} />
+			<label class="field w-full sm:w-auto sm:flex-1">
+				<span class="field-label">Adresse d’arrivée</span>
+				<input name="to" required placeholder="/b" value={values?.to ?? ''} class="input" />
 			</label>
-			<label class="flex flex-col gap-1.5">
-				<span class="text-sm font-semibold">Type</span>
-				<select name="kind" class={field}>
+			<label class="field w-full sm:w-56">
+				<span class="field-label">Type</span>
+				<select name="kind" class="input">
 					{#each data.kinds as kind (kind.value)}
 						<option value={kind.value} selected={kind.value === values?.kind}>{kind.label}</option>
 					{/each}
 				</select>
 			</label>
-			<button
-				type="submit"
-				class="bg-ink text-paper press rounded-pill px-5 py-2.5 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
-			>
-				Ajouter
-			</button>
+			<button type="submit" class="btn btn-primary">Ajouter</button>
 		</form>
 	</Panel>
 
-	<Table empty={data.rules.length === 0} emptyTitle="Aucune règle">
+	<Table
+		empty={data.rules.length === 0}
+		emptyTitle="Aucune règle"
+		emptyDescription="Ajoutez la première avec le formulaire ci-dessus."
+	>
 		{#snippet head()}
-			<th scope="col" class="px-3 py-2 font-semibold">Départ</th>
-			<th scope="col" class="px-3 py-2 font-semibold">Arrivée</th>
-			<th scope="col" class="px-3 py-2 font-semibold">Type</th>
-			<th scope="col" class="px-3 py-2 text-right font-semibold">Action</th>
+			<th scope="col">Départ</th>
+			<th scope="col">Arrivée</th>
+			<th scope="col">Type</th>
+			<th scope="col" class="text-right">Action</th>
 		{/snippet}
 		{#snippet body()}
 			{#each data.rules as rule (rule.from)}
-				<tr class="border-ink/12 border-b last:border-0">
-					<td class="px-3 py-2.5 break-all">
+				<tr>
+					<td class="break-all">
 						<a href={rule.from} target="_blank" rel="noopener" class="font-medium underline">
 							{rule.from}
 						</a>
 					</td>
-					<td class="px-3 py-2.5 break-all">{rule.to}</td>
-					<td class="text-muted px-3 py-2.5 text-xs">{label(rule.kind)}</td>
-					<td class="px-3 py-2.5 text-right">
-						<form method="POST" action="?/delete" use:enhance>
-							<input type="hidden" name="from" value={rule.from} />
-							<button
-								type="submit"
+					<td class="break-all">{rule.to}</td>
+					<td class="text-muted">{label(rule.kind)}</td>
+					<td class="text-right">
+						<details>
+							<summary
+								class="btn btn-ghost btn-sm list-none"
 								aria-label="Supprimer la règle de {rule.from}"
-								class="border-ink/25 text-danger bg-paper press rounded-pill border px-3 py-1.5 text-xs min-h-11 inline-flex items-center justify-center"
 							>
 								Supprimer
-							</button>
-						</form>
+							</summary>
+							<form method="POST" action="?/delete" use:enhance class="mt-2">
+								<input type="hidden" name="from" value={rule.from} />
+								<button type="submit" class="btn btn-danger btn-sm">Confirmer</button>
+							</form>
+						</details>
 					</td>
 				</tr>
 			{/each}
