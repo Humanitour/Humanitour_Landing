@@ -20,6 +20,13 @@ export const ctaType = defineBlockType({
 		...highlightFields(),
 		{ name: 'intro', label: 'Phrase d’appui', type: 'textarea', required: false },
 		buttonsField(),
+		{
+			name: 'anchor',
+			label: 'Ancre',
+			help: 'Un mot sans espace ni accent : un bouton qui finit par #mot mène à cette section.',
+			type: 'text',
+			required: false
+		},
 		surfaceField('brand'),
 		spacingField('ample')
 	],

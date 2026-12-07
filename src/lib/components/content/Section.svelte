@@ -10,6 +10,8 @@
 		shapes?: boolean;
 		labelledby?: string;
 		label?: string;
+		/** L'ancre que visent les boutons : `#rejoindre`. */
+		anchor?: string | null;
 		/** Ce qui se pose derriere le contenu : un dégradé animé, par exemple. */
 		backdrop?: Snippet;
 		children: Snippet;
@@ -21,6 +23,7 @@
 		shapes = false,
 		labelledby,
 		label,
+		anchor,
 		backdrop,
 		children
 	}: Props = $props();
@@ -39,7 +42,8 @@
 	laisser defaire la regle.
 -->
 <section
-	class="relative isolate overflow-hidden {SURFACE_CLASS[surface]}"
+	id={anchor || undefined}
+	class="relative isolate scroll-mt-24 overflow-hidden {SURFACE_CLASS[surface]}"
 	aria-labelledby={labelledby}
 	aria-label={label}
 >

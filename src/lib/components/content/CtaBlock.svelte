@@ -26,7 +26,7 @@
 	blanc : blanc sur l'orange de la charte ne donne que 2,69:1. La couleur de
 	texte vient de la surface elle-meme (`app.css`), il n'y a rien a regler ici.
 -->
-<Section {surface} {spacing} labelledby={id}>
+<Section {surface} {spacing} labelledby={id} anchor={read.raw('anchor')}>
 	<h2 {id} class="max-w-4xl text-3xl sm:text-5xl" data-field="title">
 		<Marked
 			text={read.text('title') ?? ''}
