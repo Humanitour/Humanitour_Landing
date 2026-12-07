@@ -1,7 +1,7 @@
 import { DONATE_PATH, LINKS, SITE } from '../../site';
 import type { ContentTemplate } from './types';
 
-/** La page « Participer » : la video, la campagne, puis les trois facons d'agir. */
+/** La page « Participer » : trois boutons d'entree, puis un parcours en trois temps. */
 export const participateTemplate: ContentTemplate = {
 	key: 'PARTICIPATE',
 	blocks: [
@@ -9,59 +9,63 @@ export const participateTemplate: ContentTemplate = {
 			type: 'cover',
 			data: {
 				title: `Participer à ${SITE.name}`,
+				highlight: 'Participer',
 				intro:
-					"Un institut de sondage citoyen ne vit pas sans les citoyen·ne·s. Trois manières simples de prendre part au projet, selon le temps et l'énergie que vous souhaitez y consacrer.",
-				fullHeight: 'contenu',
-				surface: 'mesh',
-				spacing: 'compact'
-			}
-		},
-		{
-			type: 'embed',
-			data: {
-				title: 'Soutenir la campagne',
-				content: 'video',
-				secondContent: 'aucune',
-				surface: 'cream',
-				spacing: 'compact'
-			}
-		},
-		{
-			type: 'embed',
-			data: { content: 'don', secondContent: 'aucune', surface: 'cream', spacing: 'suite' }
-		},
-		{
-			type: 'actions',
-			data: {
-				items: [
-					{
-						eyebrow: '01 · S’exprimer',
-						title: 'Répondre aux sondages',
-						body: 'Participez aux enquêtes citoyennes en cours en quelques minutes, sans créer de compte. Vos réponses alimentent les résultats publiés en données brutes.',
-						label: 'Répondre aux enquêtes',
-						href: '/repondre',
-						variant: 'primary'
-					},
-					{
-						eyebrow: '02 · Soutenir',
-						title: 'Donner ou adhérer',
-						body: 'Aucun milliardaire ne nous finance. Votre don ou adhésion sur HelloAsso finance les prochaines enquêtes de terrain et garantit notre indépendance.',
-						label: 'Donner ou adhérer',
-						href: DONATE_PATH,
-						variant: 'brand'
-					},
-					{
-						eyebrow: '03 · S’impliquer',
-						title: 'Nous rejoindre',
-						body: 'Proposez les prochaines questions sur Discord, suivez les coulisses sur Instagram ou recevez les résultats par courriel dès leur sortie.',
-						label: 'Rejoindre le Discord',
-						href: LINKS.discord.href,
-						variant: 'outline',
-						secondLabel: 'Infolettre',
-						secondHref: '/infolettre'
-					}
+					'Pour enquêter sur le terrain, votre institut de sondage a besoin de votre soutien. Merci pour votre engagement citoyen.',
+				buttons: [
+					{ label: 'Répondre aux enquêtes', href: '/repondre', variant: 'primary' },
+					{ label: 'Soutenir la campagne', href: DONATE_PATH, variant: 'brand' },
+					{ label: 'Nous rejoindre', href: '/participer#rejoindre', variant: 'outline' }
 				],
+				decor: 'aplats',
 				surface: 'cream',
+				spacing: 'normal'
+			}
+		},
+		{
+			type: 'split',
+			data: {
+				title: 'Répondre aux enquêtes',
+				intro:
+					'Quelques minutes suffisent. Vos réponses rejoignent les résultats publiés, que chacun peut vérifier.',
+				buttons: [{ label: 'Voir les enquêtes ouvertes', href: '/repondre', variant: 'primary' }],
+				aside: 'liste',
+				items: [
+					{ term: 'Compte', value: 'Aucun à créer' },
+					{ term: 'Résultats', value: 'Publiés avec leurs données brutes' },
+					{ term: 'Anonymat', value: 'Un chiffre portant sur moins de {seuil} personnes est masqué' },
+					{ term: 'Identité', value: 'Ni nom ni courriel repris sur ce site' }
+				],
+				surface: 'paper',
+				spacing: 'ample'
+			}
+		},
+		{
+			type: 'split',
+			data: {
+				title: 'Pour la démocratie !',
+				intro:
+					'Nous vous invitons à la création démocratique du premier institut de sondage 100 % citoyen, à but non lucratif.\nDonnez vie à votre propre institut et aidez-nous à enquêter sur le terrain, dès 1€. Et partagez l’information partout autour de vous !\nEn 2027, faisons gagner la démocratie.',
+				aside: 'don',
+				surface: 'ink',
+				spacing: 'ample'
+			}
+		},
+		{
+			type: 'cta',
+			data: {
+				title: 'Rejoindre la communauté',
+				highlight: 'communauté',
+				highlightStyle: 'ink',
+				intro:
+					'Proposez les prochaines questions sur Discord, suivez les coulisses sur Instagram ou recevez les résultats par courriel dès leur sortie.',
+				buttons: [
+					{ label: 'Rejoindre le Discord', href: LINKS.discord.href, variant: 'primary' },
+					{ label: 'Suivre sur Instagram', href: LINKS.instagram.href, variant: 'outline' },
+					{ label: "S'abonner à l'infolettre", href: '/infolettre', variant: 'outline' }
+				],
+				anchor: 'rejoindre',
+				surface: 'brand',
 				spacing: 'ample'
 			}
 		}
