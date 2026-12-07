@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { enhance } from '$app/forms';
 	import MarkdownToolbar from '$components/admin/MarkdownToolbar.svelte';
@@ -19,6 +20,7 @@
 		action: string;
 		/** L'expediteur affiche : « Humanitour <contact@humanitour.fr> ». */
 		from: string;
+		/** Lues au montage seulement : le parent remonte le composant (`#key`) pour en changer. */
 		values: ComposerValues;
 		/** Champs caches propres a l'ecran : mode de reponse, message cite. */
 		hidden?: Record<string, string>;
@@ -45,22 +47,14 @@
 		onSent
 	}: Props = $props();
 
-	// Etat local initialise depuis les valeurs recues : le parent les change
-	// quand on passe de « Repondre » a « Transferer ».
-	let to = $state('');
-	let cc = $state('');
-	let bcc = $state('');
-	let subject = $state('');
-	let markdown = $state('');
-	let showCopies = $state(false);
-	$effect.pre(() => {
-		to = values.to;
-		cc = values.cc;
-		bcc = values.bcc;
-		subject = values.subject;
-		markdown = values.markdown;
-		showCopies = values.cc !== '' || values.bcc !== '';
-	});
+	// Pas d'effet de recopie : il ne tourne pas au rendu serveur, et il effacait
+	// la saisie quand un courriel arrivant rechargeait les donnees de la page.
+	const initial = untrack(() => ({ ...values }));
+	let to = $state(initial.to);
+	let cc = $state(initial.cc);
+	let bcc = $state(initial.bcc);
+	let subject = $state(initial.subject);
+	let markdown = $state(initial.markdown);
 
 	let editor: HTMLTextAreaElement | undefined = $state();
 	let files: File[] = $state([]);
@@ -86,7 +80,8 @@
 		};
 	};
 
-	const field = 'border-ink/20 bg-paper rounded-field min-h-11 w-full border px-3 py-2 text-sm';
+	const row = 'grid gap-1 sm:grid-cols-[4rem_minmax(0,1fr)] sm:items-center';
+	const field = 'input min-h-11 text-base sm:text-sm';
 </script>
 
 <form
@@ -100,9 +95,9 @@
 		<input type="hidden" {name} {value} />
 	{/each}
 
-	<p class="text-muted text-sm">De : <span class="text-ink">{from}</span></p>
+	<p class="text-muted text-sm break-words">De : <span class="text-ink">{from}</span></p>
 
-	<label class="grid gap-1 sm:grid-cols-[4rem_1fr] sm:items-center">
+	<label class={row}>
 		<span class="text-sm font-semibold">À</span>
 		<input
 			name="to"
@@ -114,33 +109,28 @@
 		/>
 	</label>
 
-	{#if showCopies}
-		<label class="grid gap-1 sm:grid-cols-[4rem_1fr] sm:items-center">
-			<span class="text-sm font-semibold">Cc</span>
-			<input name="cc" bind:value={cc} autocomplete="off" class={field} />
-		</label>
-		<label class="grid gap-1 sm:grid-cols-[4rem_1fr] sm:items-center">
-			<span class="text-sm font-semibold">Cci</span>
-			<input name="bcc" bind:value={bcc} autocomplete="off" class={field} />
-		</label>
-	{:else}
-		<button
-			type="button"
-			onclick={() => (showCopies = true)}
-			class="self-start text-sm underline decoration-2 underline-offset-2 sm:ml-16"
-		>
-			Ajouter Cc ou Cci
-		</button>
-	{/if}
+	<details open={initial.cc !== '' || initial.bcc !== ''} class="sm:pl-16">
+		<summary class="flex min-h-11 cursor-pointer items-center text-sm">Ajouter Cc ou Cci</summary>
+		<div class="flex flex-col gap-3 sm:-ml-16">
+			<label class={row}>
+				<span class="text-sm font-semibold">Cc</span>
+				<input name="cc" bind:value={cc} autocomplete="off" class={field} />
+			</label>
+			<label class={row}>
+				<span class="text-sm font-semibold">Cci</span>
+				<input name="bcc" bind:value={bcc} autocomplete="off" class={field} />
+			</label>
+		</div>
+	</details>
 
-	<label class="grid gap-1 sm:grid-cols-[4rem_1fr] sm:items-center">
+	<label class={row}>
 		<span class="text-sm font-semibold">Objet</span>
 		<input name="subject" bind:value={subject} required maxlength="250" class={field} />
 	</label>
 
 	<MarkdownToolbar bind:value={markdown} textarea={editor} />
 
-	<label class="flex flex-col gap-1">
+	<label class="field">
 		<span class="sr-only">Message</span>
 		<textarea
 			bind:this={editor}
@@ -148,9 +138,10 @@
 			bind:value={markdown}
 			required
 			rows="10"
-			class="{field} leading-relaxed"
-			placeholder="Votre message. **gras**, *italique*, [lien](https://…) et listes « - » sont mis en forme."
+			class="input text-base leading-relaxed sm:text-sm"
+			placeholder="Votre message"
 		></textarea>
+		<span class="field-hint">**gras**, *italique*, [lien](https://…) et listes « - ».</span>
 	</label>
 
 	{#if signature}
@@ -160,45 +151,39 @@
 		<p class="text-muted text-xs">{note}</p>
 	{/if}
 
-	<div class="flex flex-col gap-1">
-		<label class="text-sm">
-			<span class="font-semibold">Pièces jointes</span>
+	<div class="field">
+		<label>
+			<span class="field-label">Pièces jointes</span>
 			<input
 				type="file"
 				name="files"
 				multiple
 				onchange={onFiles}
-				class="mt-1 block w-full text-sm"
+				class="block min-h-11 w-full text-sm"
 			/>
 		</label>
 		{#if files.length > 0}
-			<ul class="text-muted text-xs">
+			<ul class="text-muted text-xs break-words">
 				{#each files as file (file.name + file.size)}
 					<li>{file.name} · {formatBytes(file.size)}</li>
 				{/each}
 			</ul>
 		{/if}
 		{#if fileError}
-			<p class="text-danger text-sm" role="alert">{fileError}</p>
+			<p class="field-error" role="alert">{fileError}</p>
 		{/if}
 	</div>
 
-	<div class="flex flex-wrap gap-2">
+	<div class="border-ink/10 flex flex-wrap justify-between gap-2 border-t pt-3">
 		<button
 			type="submit"
 			disabled={disabled || sending || fileError !== null}
-			class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-5 py-2 text-sm font-semibold disabled:opacity-60"
+			class="btn btn-primary min-h-11 px-6"
 		>
 			{sending ? 'Envoi…' : submitLabel}
 		</button>
 		{#if onCancel}
-			<button
-				type="button"
-				onclick={onCancel}
-				class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm"
-			>
-				Annuler
-			</button>
+			<button type="button" onclick={onCancel} class="btn btn-ghost min-h-11">Annuler</button>
 		{/if}
 	</div>
 </form>

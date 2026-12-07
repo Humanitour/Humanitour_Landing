@@ -112,11 +112,7 @@
 				}}
 				class="flex flex-wrap items-center gap-3"
 			>
-				<button
-					type="submit"
-					disabled={loadingCensus}
-					class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
-				>
+				<button type="submit" disabled={loadingCensus} class="btn btn-tonal max-w-full whitespace-normal">
 					{loadingCensus ? "Interrogation de l'Insee…" : 'Proposer les marges du recensement'}
 				</button>
 				<p class="text-muted text-xs" aria-live="polite">
@@ -152,6 +148,9 @@
 				<p class="text-sm">
 					Aucune question de cette enquête ne peut porter un calage : il faut une question à choix
 					unique, croisable, avec des modalités déclarées.
+					<a href="/admin/sondages/{data.survey.id}" class="text-coral-ink underline"
+						>Voir les questions de l'enquête</a
+					>.
 				</p>
 			{:else}
 				<div class="flex flex-col gap-5">
@@ -159,7 +158,7 @@
 						{@const selected = isSelected(question)}
 						{@const total = totalOf(question)}
 						{@const proposal = proposals.get(question.code)}
-						<fieldset class="border-ink/20 rounded-field border p-4">
+						<fieldset class="border-ink/20 rounded-field min-w-0 border p-3 sm:p-4">
 							<legend class="sr-only">{question.label}</legend>
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<label class="flex min-h-11 items-center gap-3">
@@ -170,7 +169,7 @@
 										checked={selected}
 										onchange={(event) => (checks[question.code] = event.currentTarget.checked)}
 										disabled={!editable}
-										class="size-5"
+										class="accent-ink size-5 shrink-0"
 									/>
 									<span class="font-medium">{question.label}</span>
 								</label>
@@ -185,28 +184,28 @@
 							{/if}
 
 							<div class="mt-3 overflow-x-auto">
-								<table class="w-full min-w-xl text-sm">
+								<table class="data-table min-w-xl text-sm">
 									<caption class="sr-only">Marges de « {question.label} »</caption>
-									<thead class="text-muted text-left text-xs">
+									<thead>
 										<tr>
-											<th scope="col" class="py-1.5 pr-3 font-semibold">Modalité</th>
-											<th scope="col" class="px-3 py-1.5 text-right font-semibold">Échantillon</th>
+											<th scope="col">Modalité</th>
+											<th scope="col" class="text-right">Échantillon</th>
 											{#if proposal}
-												<th scope="col" class="px-3 py-1.5 font-semibold">Recensement</th>
+												<th scope="col">Recensement</th>
 											{/if}
-											<th scope="col" class="px-3 py-1.5 text-right font-semibold">Cible</th>
-											<th scope="col" class="px-3 py-1.5 text-right font-semibold">Redressé</th>
-											<th scope="col" class="py-1.5 pl-3 text-right font-semibold">Écart</th>
+											<th scope="col" class="text-right">Cible</th>
+											<th scope="col" class="text-right">Redressé</th>
+											<th scope="col" class="text-right">Écart</th>
 										</tr>
 									</thead>
 									<tbody>
 										{#each question.rows as row (row.key)}
 											{@const census = proposal?.modalities.find((modality) => modality.key === row.key)}
-											<tr class="border-ink/10 border-t">
-												<th scope="row" class="py-1.5 pr-3 text-left font-normal">{row.label}</th>
-												<td class="tabular px-3 py-1.5 text-right">{formatShare(row.observed)}</td>
+											<tr>
+												<th scope="row" class="text-ink text-sm font-normal">{row.label}</th>
+												<td class="tabular text-right">{formatShare(row.observed)}</td>
 												{#if proposal}
-													<td class="px-3 py-1.5 text-xs">
+													<td class="text-xs">
 														{#if census?.census && !census.reason}
 															{census.census}
 														{:else if census?.reason}
@@ -214,7 +213,7 @@
 														{/if}
 													</td>
 												{/if}
-												<td class="px-3 py-1.5 text-right">
+												<td class="text-right">
 													{#if selected}
 														<label class="inline-flex items-center gap-1">
 															<span class="sr-only">Cible pour « {row.label} », en pourcentage</span>
@@ -226,7 +225,7 @@
 																oninput={(event) =>
 																	(edits[`${question.code}:${row.key}`] = event.currentTarget.value)}
 																disabled={!editable}
-																class="border-ink/20 bg-paper rounded-field tabular min-h-11 w-24 border px-2 py-1 text-right"
+																class="input tabular w-24 text-right"
 															/>
 															<span class="text-muted">%</span>
 														</label>
@@ -234,10 +233,10 @@
 														<span class="text-muted">non retenue</span>
 													{/if}
 												</td>
-												<td class="tabular px-3 py-1.5 text-right">
+												<td class="tabular text-right">
 													{row.weighted === null ? '' : formatShare(row.weighted)}
 												</td>
-												<td class="tabular py-1.5 pl-3 text-right">
+												<td class="tabular text-right">
 													{row.weighted === null || row.target === null
 														? ''
 														: formatPoints(row.weighted - row.target)}
@@ -289,8 +288,8 @@
 			title="Source des marges"
 			description="Publiée avec les chiffres redressés. Un redressement dont on ne dit pas d'où viennent les marges ne vaut pas mieux qu'un redressement caché."
 		>
-			<label class="flex flex-col gap-1.5">
-				<span class="text-sm font-semibold">Source</span>
+			<label class="field">
+				<span class="field-label">Source</span>
 				<textarea
 					name="source"
 					rows="3"
@@ -298,30 +297,24 @@
 					oninput={(event) => (sourceEdit = event.currentTarget.value)}
 					placeholder="Insee, recensement de la population, France métropolitaine, 18 ans ou plus"
 					disabled={!editable}
-					class="border-ink/20 bg-paper rounded-field border px-3 py-2"
+					class="input"
 				></textarea>
 			</label>
 
-			{#snippet footer()}
-				{#if editable}
-					<div class="flex flex-wrap items-center gap-3">
-						<button
-							type="submit"
-							disabled={blocked}
-							class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
-						>
-							Enregistrer les marges
-						</button>
-						{#if blocked}
-							<p class="text-muted text-xs">
-								{selectedQuestions.length === 0
-									? 'Retenez au moins une variable.'
-									: 'Chaque variable retenue doit totaliser exactement 100 %.'}
-							</p>
-						{/if}
-					</div>
-				{/if}
-			{/snippet}
+			{#if editable}
+				<div class="mt-4 flex flex-wrap items-center gap-3">
+					<button type="submit" disabled={blocked} class="btn btn-primary">
+						Enregistrer les marges
+					</button>
+					{#if blocked}
+						<p class="text-muted text-xs">
+							{selectedQuestions.length === 0
+								? 'Retenez au moins une variable.'
+								: 'Chaque variable retenue doit totaliser exactement 100 %.'}
+						</p>
+					{/if}
+				</div>
+			{/if}
 		</Panel>
 	</form>
 </div>

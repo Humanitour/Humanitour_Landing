@@ -59,13 +59,13 @@
 	}
 </script>
 
-<fieldset class="border-ink/12 rounded-field flex flex-col gap-3 border p-4">
+<fieldset class="border-ink/12 rounded-field flex min-w-0 flex-col gap-3 border p-3 sm:p-4">
 	<legend class="px-1 text-sm font-semibold">
 		{field.label}
-		{#if field.required}<span class="text-danger">*</span>{/if}
+		{#if field.required}<span class="field-required">*</span>{/if}
 	</legend>
 
-	{#if field.help}<p class="text-muted -mt-1 text-xs">{field.help}</p>{/if}
+	{#if field.help}<p class="field-hint -mt-1">{field.help}</p>{/if}
 
 	{#if rows.length === 0}
 		<p class="text-muted text-sm">Aucun élément.</p>
@@ -83,7 +83,7 @@
 							onclick={() => move(index, -1)}
 							disabled={index === 0}
 							aria-label="Monter l’élément {index + 1}"
-							class="border-ink/20 bg-paper press rounded-pill inline-flex min-h-9 items-center border px-2 text-sm disabled:opacity-30"
+							class="btn btn-ghost btn-sm min-w-11"
 						>
 							↑
 						</button>
@@ -92,7 +92,7 @@
 							onclick={() => move(index, 1)}
 							disabled={index === rows.length - 1}
 							aria-label="Descendre l’élément {index + 1}"
-							class="border-ink/20 bg-paper press rounded-pill inline-flex min-h-9 items-center border px-2 text-sm disabled:opacity-30"
+							class="btn btn-ghost btn-sm min-w-11"
 						>
 							↓
 						</button>
@@ -100,7 +100,7 @@
 							type="button"
 							onclick={() => remove(row.key)}
 							aria-label="Retirer l’élément {index + 1}"
-							class="border-ink/20 text-danger bg-paper press rounded-pill inline-flex min-h-9 items-center border px-3 text-sm"
+							class="btn btn-danger btn-sm"
 						>
 							Retirer
 						</button>
@@ -122,12 +122,7 @@
 
 	{#if !disabled}
 		<div class="flex items-center gap-3">
-			<button
-				type="button"
-				onclick={add}
-				disabled={full}
-				class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-semibold disabled:opacity-40"
-			>
+			<button type="button" onclick={add} disabled={full} class="btn btn-tonal">
 				Ajouter {field.itemLabel}
 			</button>
 

@@ -30,7 +30,7 @@
 					<a href="/admin/contenu/{page.key.toLowerCase()}" class="font-semibold hover:underline">
 						{page.label}
 					</a>
-					<p class="text-muted mt-0.5 text-xs">{page.href} — {page.description}</p>
+					<p class="text-muted mt-0.5 text-xs">{page.href} · {page.description}</p>
 				</td>
 				<td class="px-3 py-3">
 					{#if page.status}
@@ -44,7 +44,7 @@
 					{#if page.updatedAt}
 						{formatDate(page.updatedAt)}{#if page.updatedBy}, {page.updatedBy}{/if}
 					{:else}
-						—
+						Aucune
 					{/if}
 				</td>
 				<!--
@@ -52,19 +52,15 @@
 					l'edition sur la page montre ce qu'on fait, le formulaire reste la
 					voie sans JavaScript et celle des champs structures.
 				-->
-				<td class="px-5 py-3 text-right">
-					<a
-						href="/admin/contenu/{page.key.toLowerCase()}/edition"
-						class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-					>
-						Sur la page
-					</a>
-					<a
-						href="/admin/contenu/{page.key.toLowerCase()}"
-						class="text-muted ml-2 inline-flex min-h-11 items-center text-sm underline"
-					>
-						Formulaire
-					</a>
+				<td class="px-5 py-3">
+					<div class="flex justify-end gap-2">
+						<a href="/admin/contenu/{page.key.toLowerCase()}/edition" class="btn btn-tonal btn-sm">
+							Sur la page
+						</a>
+						<a href="/admin/contenu/{page.key.toLowerCase()}" class="btn btn-ghost btn-sm">
+							Formulaire
+						</a>
+					</div>
 				</td>
 			</tr>
 		{/each}

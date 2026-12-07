@@ -12,9 +12,9 @@
 	 * Le vert et le rouge sont ici des statuts d interface, jamais des opinions
 	 * politiques : c est le seul usage que le projet leur autorise.
 	 */
-	const NEUTRAL = 'bg-cream text-ink-soft border-ink/20';
-	const PENDING_STEP = 'bg-warning/10 text-warning border-warning/30';
-	const DONE = 'bg-success/10 text-success border-success/30';
+	const NEUTRAL = 'badge-neutral';
+	const PENDING_STEP = 'badge-warning';
+	const DONE = 'badge-success';
 
 	const LABELS: Record<string, { label: string; classes: string }> = {
 		DRAFT: { label: 'Brouillon', classes: NEUTRAL },
@@ -24,7 +24,7 @@
 		PENDING: { label: 'En attente', classes: NEUTRAL },
 		VALIDATED: { label: 'Vérifié', classes: PENDING_STEP },
 		COMMITTED: { label: 'Importé', classes: DONE },
-		REJECTED: { label: 'Refusé', classes: 'bg-danger/10 text-danger border-danger/30' },
+		REJECTED: { label: 'Refusé', classes: 'badge-danger' },
 		CONFIRMED: { label: 'Confirmée', classes: DONE },
 		UNCONFIRMED: { label: 'À confirmer', classes: PENDING_STEP },
 		SENDING: { label: 'Envoi en cours', classes: PENDING_STEP },
@@ -34,6 +34,6 @@
 	const entry = $derived(LABELS[status] ?? { label: status, classes: NEUTRAL });
 </script>
 
-<span class="rounded-pill border px-3 py-1 text-sm font-semibold {entry.classes}">
+<span class="badge text-xs font-semibold {entry.classes}">
 	{entry.label}
 </span>

@@ -26,7 +26,7 @@
 		<div>
 			<!-- Le back-office reste en Jost : Bowlby One est une fonte d affiche, elle
 			     ecrase un ecran de travail consulte toute la journee. -->
-			<h1 class="font-sans text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+			<h1 class="font-sans text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
 			{#if description}
 				<p class="text-muted mt-1.5 max-w-2xl text-sm">{description}</p>
 			{/if}

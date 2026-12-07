@@ -32,19 +32,19 @@
 />
 
 <FilterBar active={filtering}>
-	<label class="flex min-w-56 flex-1 flex-col gap-1.5">
-		<span class="text-sm font-semibold">Rechercher</span>
+	<label class="field w-full sm:w-auto sm:flex-1">
+		<span class="field-label">Rechercher</span>
 		<input
 			type="search"
 			name="q"
 			value={data.filters.search}
 			placeholder="Action ou auteur"
-			class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
+			class="input"
 		/>
 	</label>
-	<label class="flex flex-col gap-1.5">
-		<span class="text-sm font-semibold">Objet</span>
-		<select name="objet" class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2">
+	<label class="field w-full sm:w-56">
+		<span class="field-label">Objet</span>
+		<select name="objet" class="input">
 			<option value="">Tous</option>
 			{#each data.entities as entity (entity)}
 				<option value={entity} selected={data.filters.entity === entity}>{entity}</option>
@@ -62,26 +62,24 @@
 	minWidth="44rem"
 >
 	{#snippet head()}
-		<th scope="col" class="px-5 py-3 font-semibold">Action</th>
-		<th scope="col" class="px-3 py-3 font-semibold">Objet</th>
-		<th scope="col" class="px-3 py-3 font-semibold">Auteur</th>
-		<th scope="col" class="px-5 py-3 text-right font-semibold">Date</th>
+		<th scope="col">Date</th>
+		<th scope="col">Auteur</th>
+		<th scope="col">Action</th>
+		<th scope="col">Objet</th>
 	{/snippet}
 	{#snippet body()}
 		{#each data.events as event (event.id)}
-			<tr class="border-ink/12 border-b last:border-0">
-				<td class="px-5 py-2.5">
+			<tr class="align-top">
+				<td class="text-muted whitespace-nowrap">{formatDate(event.createdAt)}</td>
+				<td>{event.actor}</td>
+				<td>
 					<code class="bg-cream rounded px-1.5 py-0.5 text-xs">{event.action}</code>
 				</td>
-				<td class="px-3 py-2.5">
+				<td class="max-w-md">
 					<span>{event.entity}</span>
 					{#if event.metadata !== '{}'}
-						<span class="text-muted block font-mono text-xs">{event.metadata}</span>
+						<span class="text-muted block font-mono text-xs break-all">{event.metadata}</span>
 					{/if}
-				</td>
-				<td class="px-3 py-2.5">{event.actor}</td>
-				<td class="text-muted px-5 py-2.5 text-right text-xs">
-					{formatDate(event.createdAt)}
 				</td>
 			</tr>
 		{/each}
@@ -90,11 +88,6 @@
 
 {#if olderHref}
 	<div class="mt-4">
-		<a
-			href={olderHref}
-			class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center justify-center border px-4 py-2 text-sm font-medium"
-		>
-			Entrées plus anciennes
-		</a>
+		<a href={olderHref} class="btn btn-tonal">Entrées plus anciennes</a>
 	</div>
 {/if}

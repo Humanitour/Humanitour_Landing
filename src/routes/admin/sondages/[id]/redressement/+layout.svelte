@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import { Callout } from '@kotbo/ui';
 	import PageHeader from '$components/admin/PageHeader.svelte';
 	import { formatDate } from '$lib/shared/format';
 	import type { LayoutData } from './$types';
@@ -36,46 +37,46 @@
 	description="Calage sur marges (Deville et Särndal, méthode raking ratio) : chaque répondant reçoit un poids pour que l'échantillon rejoigne les parts de la population. La lecture brute reste celle affichée par défaut sur le site public."
 />
 
-<p class="text-muted -mt-4 mb-5 text-sm" role="status">
+<p class="-mt-4 mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="status">
 	{#if !latest}
-		Aucun calcul pour l'instant.
+		<span class="text-muted">Aucun calcul pour l'instant.</span>
 	{:else}
-		Version {latest.version}, calculée le {formatDate(latest.computedAt)}{latest.computedBy
-			? ` par ${latest.computedBy}`
-			: ''}.
-		{latest.isPublished ? 'Publiée à côté de la lecture brute.' : 'Non publiée.'}
-		{#if latest.marginsChanged}
-			<strong class="text-danger font-semibold">Les marges ont changé depuis ce calcul.</strong>
-		{/if}
-		{#if latest.unweighted > 0}
-			<strong class="text-danger font-semibold"
-				>{latest.unweighted} réponse{latest.unweighted > 1 ? 's' : ''} sans poids.</strong
-			>
-		{/if}
+		<span class="badge text-xs font-semibold {latest.isPublished ? 'badge-success' : 'badge-neutral'}">
+			{latest.isPublished ? 'Publiée à côté de la lecture brute' : 'Non publiée'}
+		</span>
+		<span class="text-muted">
+			Version {latest.version}, calculée le {formatDate(latest.computedAt)}{latest.computedBy
+				? ` par ${latest.computedBy}`
+				: ''}.
+		</span>
 	{/if}
 </p>
 
-<!--
-	Des liens, pas des boutons : chaque onglet est une page, et la barre defile
-	a l horizontale sur un telephone plutot que de passer sur deux lignes.
--->
-<nav aria-label="Étapes du redressement" class="border-ink/12 mb-6 overflow-x-auto border-b">
-	<ul class="flex min-w-max gap-1">
-		{#each tabs as tab (tab.href)}
-			{@const current = page.url.pathname === tab.href}
-			<li>
-				<a
-					href={tab.href}
-					aria-current={current ? 'page' : undefined}
-					class="press -mb-px inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-medium whitespace-nowrap {current
-						? 'border-ink text-ink'
-						: 'text-muted hover:text-ink border-transparent'}"
-				>
-					{tab.label}
-				</a>
-			</li>
-		{/each}
-	</ul>
+{#if latest && (latest.marginsChanged || latest.unweighted > 0)}
+	<Callout variant="warning" title="Ce calcul n'est plus à jour" class="mb-4">
+		{#if latest.marginsChanged}
+			<p>Les marges ont changé depuis ce calcul.</p>
+		{/if}
+		{#if latest.unweighted > 0}
+			<p>{latest.unweighted} réponse{latest.unweighted > 1 ? 's' : ''} sans poids.</p>
+		{/if}
+		<p><a href="{base}/calcul" class="font-semibold underline">Relancer le calcul</a></p>
+	</Callout>
+{/if}
+
+<!-- Des liens et non des onglets JS : chaque etape est une page. -->
+<nav aria-label="Étapes du redressement" class="tab-group mb-6">
+	{#each tabs as tab (tab.href)}
+		{@const current = page.url.pathname === tab.href}
+		<a
+			href={tab.href}
+			aria-current={current ? 'page' : undefined}
+			class="tab-button"
+			class:active={current}
+		>
+			{tab.label}
+		</a>
+	{/each}
 </nav>
 
 {@render children()}

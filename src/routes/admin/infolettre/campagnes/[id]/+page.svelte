@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
+	import { Callout } from '@kotbo/ui';
+	import { untrack } from 'svelte';
 	import { closeAfter } from '$components/admin/enhance';
 	import Dialog from '$components/admin/Dialog.svelte';
 	import Flash from '$components/admin/Flash.svelte';
@@ -21,9 +23,11 @@
 
 	// Etat local du formulaire, pour l'apercu en direct. Il repart des donnees
 	// du serveur a chaque rechargement (apres un enregistrement, une diffusion).
-	let subject = $state('');
-	let preheader = $state('');
-	let markdown = $state('');
+	// Initialise aussi hors effet : le rendu serveur doit porter le texte, sinon
+	// un enregistrement sans JavaScript l'ecraserait par des champs vides.
+	let subject = $state(untrack(() => data.campaign.subject));
+	let preheader = $state(untrack(() => data.campaign.preheader ?? ''));
+	let markdown = $state(untrack(() => data.campaign.markdown));
 	$effect.pre(() => {
 		subject = data.campaign.subject;
 		preheader = data.campaign.preheader ?? '';
@@ -77,14 +81,10 @@
 	const track: SubmitFunction = ({ submitter, action }) => {
 		busy = submitter?.getAttribute('formaction')?.slice(2) ?? action.search.slice(2);
 		return async ({ update }) => {
-			await update();
+			await update({ reset: false });
 			busy = null;
 		};
 	};
-
-	const field = 'border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2 text-sm';
-	const secondary =
-		'border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center justify-center border px-4 py-2 text-sm font-medium disabled:opacity-60';
 </script>
 
 <svelte:head><title>{data.campaign.subject}, back-office</title></svelte:head>
@@ -107,16 +107,14 @@
 <Flash message={form?.message} />
 
 {#if !data.mailConfigured}
-	<div class="panel mb-5 px-4 py-3" role="alert">
-		<p class="text-sm">
-			L'envoi n'est pas configuré : <code class="font-mono text-xs">RESEND_TOKEN</code> manque. Vous pouvez
-			rédiger, mais ni l'essai ni la diffusion ne partiront.
-		</p>
-	</div>
+	<Callout variant="warning" title="L'envoi n'est pas configuré" class="mb-5">
+		<code class="font-mono text-xs">RESEND_TOKEN</code> manque. Vous pouvez rédiger, mais ni l'essai ni
+		la diffusion ne partiront.
+	</Callout>
 {/if}
 
 {#if data.campaign.status !== 'DRAFT'}
-	<section class="panel mb-6 px-5 py-4" aria-labelledby="bilan">
+	<section class="section-card mb-6 px-5 py-4" aria-labelledby="bilan">
 		<h2 id="bilan" class="text-base font-semibold">
 			{data.campaign.status === 'SENDING' ? 'Diffusion en cours' : 'Bilan de la diffusion'}
 		</h2>
@@ -152,11 +150,7 @@
 
 			{#if !data.running && data.writable}
 				<form method="POST" action="?/send" use:enhance={track} class="mt-4">
-					<button
-						type="submit"
-						disabled={busy !== null}
-						class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold disabled:opacity-60"
-					>
+					<button type="submit" disabled={busy !== null} class="btn btn-primary">
 						Reprendre la diffusion
 					</button>
 				</form>
@@ -202,34 +196,34 @@
 	<div class="flex min-w-0 flex-col gap-6">
 		<Panel title="Rédaction">
 			<div class="flex flex-col gap-4">
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Objet</span>
+				<label class="field">
+					<span class="field-label">Objet</span>
 					<input
 						name="subject"
 						required
 						maxlength="200"
 						bind:value={subject}
 						disabled={!editable}
-						class={field}
+						class="input"
 					/>
 				</label>
 
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Texte d'aperçu</span>
-					<span class="text-muted text-xs">
-						Affiché par la messagerie à côté de l'objet. Facultatif, 150 caractères au plus.
-					</span>
+				<label class="field">
+					<span class="field-label">Texte d'aperçu</span>
 					<input
 						name="preheader"
 						maxlength="150"
 						bind:value={preheader}
 						disabled={!editable}
-						class={field}
+						class="input"
 					/>
+					<span class="field-hint">
+						Affiché par la messagerie à côté de l'objet. Facultatif, 150 caractères au plus.
+					</span>
 				</label>
 
 				<div class="flex flex-col gap-1.5">
-					<label for="campaign-markdown" class="text-sm font-semibold">Texte</label>
+					<label for="campaign-markdown" class="field-label mb-0!">Texte</label>
 					{#if editable}
 						<MarkdownToolbar bind:value={markdown} textarea={editor} />
 					{/if}
@@ -240,12 +234,14 @@
 						bind:this={editor}
 						bind:value={markdown}
 						disabled={!editable}
-						class="{field} font-mono leading-relaxed"></textarea>
+						class="input font-mono leading-relaxed"></textarea>
 				</div>
 
 				<details class="text-sm">
-					<summary class="cursor-pointer font-semibold">Mise en forme</summary>
-					<dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+					<summary class="min-h-11 cursor-pointer content-center font-semibold">
+						Mise en forme
+					</summary>
+					<dl class="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 break-words sm:grid-cols-[auto_1fr]">
 						<dt class="font-mono text-xs"># Titre</dt>
 						<dd>
 							Titre principal ; <code class="font-mono text-xs">##</code> et
@@ -285,29 +281,29 @@
 			{#snippet footer()}
 				{#if editable}
 					<div class="flex flex-wrap items-center gap-2">
-						<button type="submit" disabled={busy !== null} class={secondary}>
+						<button type="submit" disabled={busy !== null} class="btn btn-tonal">
 							{busy === 'save' ? 'Enregistrement…' : 'Enregistrer'}
 						</button>
 						<button
 							type="submit"
 							formaction="?/test"
 							disabled={busy !== null || !data.mailConfigured}
-							class={secondary}
+							class="btn btn-tonal"
 						>
 							{busy === 'test' ? 'Envoi…' : `M'envoyer un essai`}
 						</button>
-						<span class="text-muted text-xs">à {data.testAddress}</span>
 						<button
 							type="button"
 							onclick={() => (confirmingSend = true)}
 							disabled={busy !== null || !data.mailConfigured || data.confirmed === 0}
-							class="bg-ink text-paper press rounded-pill ml-auto inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold disabled:opacity-60"
+							class="btn btn-primary ml-auto"
 						>
 							Diffuser à {formatCount(data.confirmed)} adresse{data.confirmed > 1 ? 's' : ''}
 						</button>
+						<p class="field-hint w-full break-all">L'essai part à {data.testAddress}.</p>
 					</div>
 				{:else if data.writable}
-					<button type="submit" formaction="?/duplicate" class={secondary}>
+					<button type="submit" formaction="?/duplicate" class="btn btn-tonal">
 						Repartir de cette campagne
 					</button>
 				{/if}
@@ -318,14 +314,12 @@
 	<div class="flex min-w-0 flex-col gap-3">
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<h2 class="text-base font-semibold">Aperçu</h2>
-			<div class="flex gap-1" role="group" aria-label="Largeur de l'aperçu">
+			<div class="filter-pills" role="group" aria-label="Largeur de l'aperçu">
 				<button
 					type="button"
 					aria-pressed={width === 'desktop'}
 					onclick={() => (width = 'desktop')}
-					class="rounded-pill min-h-11 border px-3 text-sm {width === 'desktop'
-						? 'bg-ink text-paper border-ink'
-						: 'border-ink/25 bg-paper'}"
+					class="filter-pill min-h-11"
 				>
 					Ordinateur
 				</button>
@@ -333,9 +327,7 @@
 					type="button"
 					aria-pressed={width === 'mobile'}
 					onclick={() => (width = 'mobile')}
-					class="rounded-pill min-h-11 border px-3 text-sm {width === 'mobile'
-						? 'bg-ink text-paper border-ink'
-						: 'border-ink/25 bg-paper'}"
+					class="filter-pill min-h-11"
 				>
 					Téléphone
 				</button>
@@ -359,11 +351,7 @@
 {#if editable}
 	<div class="border-ink/12 mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
 		<p class="text-muted text-sm">Un brouillon supprimé ne se récupère pas.</p>
-		<button
-			type="button"
-			onclick={() => (confirmingDelete = true)}
-			class="border-ink/25 text-danger bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium"
-		>
+		<button type="button" onclick={() => (confirmingDelete = true)} class="btn btn-danger">
 			Supprimer ce brouillon
 		</button>
 	</div>
@@ -382,15 +370,12 @@
 	</p>
 	<p class="text-muted mt-2">Le texte affiché à l'écran est enregistré avant l'envoi.</p>
 	{#snippet footer()}
-		<button type="button" onclick={() => (confirmingSend = false)} class={secondary}>Annuler</button
-		>
-		<button
-			type="submit"
-			form="send-form"
-			class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-		>
-			Diffuser maintenant
-		</button>
+		<div class="flex flex-wrap justify-end gap-2">
+			<button type="button" onclick={() => (confirmingSend = false)} class="btn btn-ghost">
+				Annuler
+			</button>
+			<button type="submit" form="send-form" class="btn btn-primary">Diffuser maintenant</button>
+		</div>
 	{/snippet}
 </Dialog>
 
@@ -415,16 +400,13 @@
 >
 	<p>« {subject} » sera supprimé. Rien n'a été envoyé, rien ne sera perdu chez les abonnés.</p>
 	{#snippet footer()}
-		<button type="button" onclick={() => (confirmingDelete = false)} class={secondary}
-			>Annuler</button
-		>
-		<form method="POST" action="?/delete" use:enhance>
-			<button
-				type="submit"
-				class="bg-danger text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-			>
-				Supprimer
+		<div class="flex flex-wrap justify-end gap-2">
+			<button type="button" onclick={() => (confirmingDelete = false)} class="btn btn-ghost">
+				Annuler
 			</button>
-		</form>
+			<form method="POST" action="?/delete" use:enhance>
+				<button type="submit" class="btn btn-danger">Supprimer</button>
+			</form>
+		</div>
 	{/snippet}
 </Dialog>

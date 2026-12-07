@@ -35,7 +35,7 @@
 	const arrow = $derived(ratio === null || ratio === 0 ? '' : ratio > 0 ? '↑' : '↓');
 </script>
 
-<article class="panel flex flex-col p-5">
+<article class="stat-kpi flex flex-col">
 	<h3 class="text-muted text-sm font-semibold">{label}</h3>
 	<p class="tabular mt-1 text-3xl font-semibold">{formatCount(total)}</p>
 

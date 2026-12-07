@@ -1,5 +1,6 @@
 <script lang="ts">
 	import EChart from '$components/explorer/EChart.svelte';
+	import EmptyState from '$components/admin/EmptyState.svelte';
 	import Panel from '$components/admin/Panel.svelte';
 	import {
 		formatCount,
@@ -16,12 +17,14 @@
 </script>
 
 {#if !data.quality}
-	<Panel title="Tableau de bord qualité">
-		<p class="text-sm">
-			Aucun poids à juger : les indicateurs se calculent sur les poids écrits par un calcul.
-			<a href="{base}/calcul" class="text-coral-ink underline">Lancez le calcul</a>, puis revenez ici.
-		</p>
-	</Panel>
+	<EmptyState
+		title="Aucun poids à juger"
+		description="Les indicateurs se calculent sur les poids écrits par un calcul. Lancez-le, puis revenez ici."
+	>
+		{#snippet action()}
+			<a href="{base}/calcul" class="btn btn-primary">Lancer le calcul</a>
+		{/snippet}
+	</EmptyState>
 {:else}
 	{@const quality = data.quality}
 	{@const metrics = quality.metrics}
@@ -30,7 +33,10 @@
 			Un seul chiffre au premier plan : l effet de plan. C est lui qui dit si le
 			redressement est publiable ; les autres l expliquent.
 		-->
-		<section class="panel grid gap-6 p-5 md:grid-cols-[minmax(0,16rem)_1fr]" aria-labelledby="kish">
+		<section
+			class="section-card grid grid-cols-1 gap-6 p-5 md:grid-cols-[minmax(0,16rem)_1fr]"
+			aria-labelledby="kish"
+		>
 			<div>
 				<h2 id="kish" class="text-muted text-sm font-semibold">Effet de plan de Kish</h2>
 				<p class="tabular mt-1 text-4xl font-semibold">{formatDecimal(metrics.designEffect, 2)}</p>
@@ -43,9 +49,12 @@
 					{/if}
 				</p>
 				<p class="text-muted mt-2 text-xs">Deff = 1 + CV(w)², soit n / n effectif.</p>
+				<a href="{base}/calcul" class="btn btn-primary mt-4">
+					{quality.alert || !quality.convergence.converged ? 'Revoir le calcul' : 'Aller à la publication'}
+				</a>
 			</div>
 
-			<dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
+			<dl class="grid grid-cols-2 content-start gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
 				<div>
 					<dt class="text-muted">Taille effective</dt>
 					<dd class="tabular text-lg font-semibold">
@@ -124,24 +133,26 @@
 				<summary class="text-coral-ink min-h-11 cursor-pointer py-2 underline"
 					>Voir l'histogramme en tableau</summary
 				>
-				<table class="mt-2 w-full max-w-md text-sm">
-					<thead class="text-muted text-left text-xs">
-						<tr>
-							<th scope="col" class="py-1 pr-3 font-semibold">Poids</th>
-							<th scope="col" class="px-3 py-1 text-right font-semibold">Répondants</th>
-							<th scope="col" class="py-1 pl-3 text-right font-semibold">Part</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each quality.histogram.rows as row (row.label)}
-							<tr class="border-ink/10 border-t">
-								<td class="tabular py-1 pr-3">{row.label}</td>
-								<td class="tabular px-3 py-1 text-right">{formatCount(row.count)}</td>
-								<td class="tabular py-1 pl-3 text-right">{formatShare(row.share)}</td>
+				<div class="overflow-x-auto">
+					<table class="data-table mt-2 max-w-md text-sm">
+						<thead>
+							<tr>
+								<th scope="col">Poids</th>
+								<th scope="col" class="text-right">Répondants</th>
+								<th scope="col" class="text-right">Part</th>
 							</tr>
-						{/each}
-					</tbody>
-				</table>
+						</thead>
+						<tbody>
+							{#each quality.histogram.rows as row (row.label)}
+								<tr>
+									<td class="tabular">{row.label}</td>
+									<td class="tabular text-right">{formatCount(row.count)}</td>
+									<td class="tabular text-right">{formatShare(row.share)}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			</details>
 		</Panel>
 
@@ -157,27 +168,27 @@
 					label="Marges brute, redressée et cible de « {margin.label} »"
 				/>
 				<div class="mt-3 overflow-x-auto">
-					<table class="w-full min-w-md text-sm">
+					<table class="data-table min-w-md text-sm">
 						<caption class="sr-only">Marges de « {margin.label} »</caption>
-						<thead class="text-muted text-left text-xs">
+						<thead>
 							<tr>
-								<th scope="col" class="py-1.5 pr-3 font-semibold">Modalité</th>
-								<th scope="col" class="px-3 py-1.5 text-right font-semibold">Brut</th>
-								<th scope="col" class="px-3 py-1.5 text-right font-semibold">Cible</th>
-								<th scope="col" class="px-3 py-1.5 text-right font-semibold">Redressé</th>
-								<th scope="col" class="py-1.5 pl-3 text-right font-semibold">Écart</th>
+								<th scope="col">Modalité</th>
+								<th scope="col" class="text-right">Brut</th>
+								<th scope="col" class="text-right">Cible</th>
+								<th scope="col" class="text-right">Redressé</th>
+								<th scope="col" class="text-right">Écart</th>
 							</tr>
 						</thead>
 						<tbody>
 							{#each margin.rows as row (row.key)}
 								{@const far =
 									row.weighted !== null && row.target !== null && Math.abs(row.weighted - row.target) > 0.01}
-								<tr class="border-ink/10 border-t">
-									<th scope="row" class="py-1.5 pr-3 text-left font-normal">{row.label}</th>
-									<td class="tabular px-3 py-1.5 text-right">{formatShare(row.observed)}</td>
-									<td class="tabular px-3 py-1.5 text-right">{formatShare(row.target)}</td>
-									<td class="tabular px-3 py-1.5 text-right">{formatShare(row.weighted)}</td>
-									<td class="tabular py-1.5 pl-3 text-right {far ? 'text-danger font-semibold' : ''}">
+								<tr>
+									<th scope="row" class="text-ink text-sm font-normal">{row.label}</th>
+									<td class="tabular text-right">{formatShare(row.observed)}</td>
+									<td class="tabular text-right">{formatShare(row.target)}</td>
+									<td class="tabular text-right">{formatShare(row.weighted)}</td>
+									<td class="tabular text-right {far ? 'text-danger font-semibold' : ''}">
 										{row.weighted === null || row.target === null
 											? ''
 											: formatPoints(row.weighted - row.target)}
@@ -198,12 +209,9 @@
 				<p class="text-muted text-sm">Aucune question croisable dans cette enquête.</p>
 			{:else}
 				<form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
-					<label class="flex flex-col gap-1.5">
-						<span class="text-sm font-semibold">Question</span>
-						<select
-							name="variable"
-							class="border-ink/20 bg-paper rounded-field min-h-11 max-w-full border px-3 py-2"
-						>
+					<label class="field max-w-full">
+						<span class="field-label">Question</span>
+						<select name="variable" class="input">
 							{#each quality.interests as question (question.code)}
 								<option value={question.code} selected={question.code === quality.impact?.code}>
 									{question.label}{question.calibrated ? ' (variable de calage)' : ''}
@@ -211,12 +219,7 @@
 							{/each}
 						</select>
 					</label>
-					<button
-						type="submit"
-						class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-semibold"
-					>
-						Comparer
-					</button>
+					<button type="submit" class="btn btn-tonal">Comparer</button>
 				</form>
 
 				{#if quality.impact}
@@ -228,26 +231,26 @@
 						label="Répartition brute et redressée de « {impact.label} »"
 					/>
 					<div class="mt-3 overflow-x-auto">
-						<table class="w-full min-w-md text-sm">
+						<table class="data-table min-w-md text-sm">
 							<caption class="sr-only">Impact du redressement sur « {impact.label} »</caption>
-							<thead class="text-muted text-left text-xs">
+							<thead>
 								<tr>
-									<th scope="col" class="py-1.5 pr-3 font-semibold">Modalité</th>
-									<th scope="col" class="px-3 py-1.5 text-right font-semibold">Brut</th>
-									<th scope="col" class="px-3 py-1.5 text-right font-semibold">Redressé</th>
-									<th scope="col" class="py-1.5 pl-3 text-right font-semibold">Effet</th>
+									<th scope="col">Modalité</th>
+									<th scope="col" class="text-right">Brut</th>
+									<th scope="col" class="text-right">Redressé</th>
+									<th scope="col" class="text-right">Effet</th>
 								</tr>
 							</thead>
 							<tbody>
 								{#each impact.rows as row (row.label)}
-									<tr class="border-ink/10 border-t">
-										<th scope="row" class="py-1.5 pr-3 text-left font-normal">{row.label}</th>
+									<tr>
+										<th scope="row" class="text-ink text-sm font-normal">{row.label}</th>
 										{#if row.suppressed}
-											<td colspan="3" class="text-muted py-1.5 pl-3 text-right">{SUPPRESSED_LABEL}</td>
+											<td colspan="3" class="text-muted text-right">{SUPPRESSED_LABEL}</td>
 										{:else}
-											<td class="tabular px-3 py-1.5 text-right">{formatShare(row.raw)}</td>
-											<td class="tabular px-3 py-1.5 text-right">{formatShare(row.weighted)}</td>
-											<td class="tabular py-1.5 pl-3 text-right">
+											<td class="tabular text-right">{formatShare(row.raw)}</td>
+											<td class="tabular text-right">{formatShare(row.weighted)}</td>
+											<td class="tabular text-right">
 												{row.raw === null || row.weighted === null
 													? ''
 													: formatPoints(row.weighted - row.raw)}

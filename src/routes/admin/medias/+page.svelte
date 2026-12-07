@@ -34,7 +34,8 @@
 			<button
 				type="button"
 				onclick={() => (creating = !creating)}
-				class="bg-ink text-paper press rounded-pill px-4 py-2 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
+				aria-expanded={creating}
+				class="btn {creating ? 'btn-ghost' : 'btn-primary'}"
 			>
 				{creating ? 'Annuler' : 'Nouveau média'}
 			</button>
@@ -48,60 +49,47 @@
 	<div class="mb-6">
 		<Panel title="Nouveau média">
 			<form method="POST" action="?/create" use:enhance class="flex flex-wrap items-end gap-3">
-				<label class="flex min-w-56 flex-1 flex-col gap-1.5">
-					<span class="text-sm font-semibold">Titre</span>
-					<input
-						name="title"
-						required
-						minlength="3"
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
-					/>
+				<label class="field flex-1 basis-56">
+					<span class="field-label">Titre</span>
+					<input name="title" required minlength="3" class="input" />
 				</label>
-				<label class="flex flex-col gap-1.5">
-					<span class="text-sm font-semibold">Nature</span>
-					<select
-						name="kind"
-						class="border-ink/20 bg-paper rounded-field border px-3 py-2 min-h-11"
-					>
+				<label class="field">
+					<span class="field-label">Nature</span>
+					<select name="kind" class="input">
 						{#each data.kinds as kind (kind.key)}
 							<option value={kind.key}>{kind.label}</option>
 						{/each}
 					</select>
 				</label>
-				<button
-					type="submit"
-					class="bg-ink text-paper press rounded-pill px-5 py-2.5 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
-				>
-					Créer
-				</button>
+				<button type="submit" class="btn btn-primary">Créer</button>
 			</form>
 		</Panel>
 	</div>
 {/if}
 
 <FilterBar active={filtering}>
-	<label class="flex min-w-56 flex-1 flex-col gap-1.5">
-		<span class="text-sm font-semibold">Rechercher</span>
+	<label class="field flex-1 basis-56">
+		<span class="field-label">Rechercher</span>
 		<input
 			type="search"
 			name="q"
 			value={data.filters.search}
 			placeholder="Titre, adresse ou chapô"
-			class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2"
+			class="input"
 		/>
 	</label>
-	<label class="flex flex-col gap-1.5">
-		<span class="text-sm font-semibold">Nature</span>
-		<select name="nature" class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2">
+	<label class="field">
+		<span class="field-label">Nature</span>
+		<select name="nature" class="input">
 			<option value="">Toutes</option>
 			{#each data.kinds as kind (kind.key)}
 				<option value={kind.key} selected={data.filters.kind === kind.key}>{kind.label}</option>
 			{/each}
 		</select>
 	</label>
-	<label class="flex flex-col gap-1.5">
-		<span class="text-sm font-semibold">Statut</span>
-		<select name="statut" class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2">
+	<label class="field">
+		<span class="field-label">Statut</span>
+		<select name="statut" class="input">
 			<option value="">Tous</option>
 			<option value="DRAFT" selected={data.filters.status === 'DRAFT'}>Brouillon</option>
 			<option value="SCHEDULED" selected={data.filters.status === 'SCHEDULED'}>Programmé</option>
@@ -116,7 +104,9 @@
 	emptyTitle={filtering ? 'Aucun média ne correspond' : 'Médiathèque vide'}
 	emptyDescription={filtering
 		? 'Élargissez la recherche, ou changez la nature et le statut demandés.'
-		: 'Les échanges enregistrés sur le terrain, une fois montés, viendront ici.'}
+		: can(data.user, 'media.write')
+			? 'Créez le premier avec « Nouveau média », en haut de la page.'
+			: 'Les médias créés par l’équipe apparaîtront ici.'}
 >
 	{#snippet head()}
 		<th scope="col" class="px-5 py-3 font-semibold">Titre</th>
@@ -132,26 +122,19 @@
 						{item.title}
 					</a>
 					<p class="text-muted mt-0.5 text-xs">
-						/medias/{item.slug}
-						{#if item.publishedAt}, {formatDate(item.publishedAt)}{/if}
-						{#if item.author}, {item.author}{/if}
+						/medias/{item.slug}{#if item.publishedAt}, {formatDate(item.publishedAt)}{/if}{#if item.author}, {item.author}{/if}
 					</p>
 				</td>
 				<td class="px-3 py-3">{item.kindLabel}</td>
 				<td class="px-3 py-3"><StatusBadge status={item.status} /></td>
 				<td class="px-5 py-3">
 					<div class="flex justify-end gap-2">
-						<a
-							href="/admin/medias/{item.id}"
-							class="border-ink/25 press bg-paper rounded-pill border px-3 py-1.5 text-xs font-medium min-h-11 inline-flex items-center justify-center"
-						>
-							Modifier
-						</a>
+						<a href="/admin/medias/{item.id}" class="btn btn-tonal btn-sm">Modifier</a>
 						{#if can(data.user, 'media.delete')}
 							<button
 								type="button"
 								onclick={() => (deleteTarget = { id: item.id, title: item.title })}
-								class="border-ink/25 text-danger bg-paper press rounded-pill border px-3 py-1.5 text-xs min-h-11 inline-flex items-center justify-center"
+								class="btn btn-danger btn-sm ml-2"
 							>
 								Supprimer
 							</button>
@@ -182,18 +165,10 @@
 		« {deleteTarget?.title} » sera supprimé définitivement, y compris de la médiathèque publique.
 	</p>
 	{#snippet footer()}
-		<button
-			type="button"
-			onclick={() => (deleteTarget = null)}
-			class="border-ink/25 press bg-paper rounded-pill border px-4 py-2 text-sm font-medium min-h-11 inline-flex items-center justify-center"
-		>
+		<button type="button" onclick={() => (deleteTarget = null)} class="btn btn-ghost">
 			Annuler
 		</button>
-		<button
-			type="button"
-			onclick={() => deleteForm?.requestSubmit()}
-			class="text-danger border-ink/25 press bg-paper rounded-pill border px-4 py-2 text-sm font-semibold min-h-11 inline-flex items-center justify-center"
-		>
+		<button type="button" onclick={() => deleteForm?.requestSubmit()} class="btn btn-danger">
 			Supprimer
 		</button>
 	{/snippet}

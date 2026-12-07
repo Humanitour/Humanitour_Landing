@@ -50,9 +50,7 @@
 <a
 	href="/admin/notifications"
 	aria-current={current ? 'page' : undefined}
-	class="border-ink/20 hover:bg-cream rounded-pill relative inline-flex min-h-11 items-center gap-2 border px-4 py-2 text-sm font-medium {current
-		? 'bg-ink text-paper'
-		: ''}"
+	class="btn {current ? 'btn-primary' : 'btn-ghost'}"
 >
 	<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 		<path

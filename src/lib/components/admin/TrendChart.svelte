@@ -23,7 +23,8 @@
 	{:else}
 		<!-- Barres verticales plutot qu une courbe tracee : une tranche masquee n a
 		     pas de valeur, et une courbe reliant ses voisines la ferait deviner. -->
-		<ul class="flex h-40 items-end gap-1" role="list">
+		<!-- Masquees au lecteur d'ecran : le tableau ci-dessous donne les memes chiffres. -->
+		<ul class="flex h-40 items-end gap-px sm:gap-1" aria-hidden="true">
 			{#each points as point (point.key)}
 				{@const height = point.count === null ? 100 : (point.count / maxCount) * 100}
 				<li

@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { ListGroup, ListRow } from '@kotbo/ui';
 	import CounterStrip, { type Counter } from '$components/admin/CounterStrip.svelte';
+	import EmptyState from '$components/admin/EmptyState.svelte';
 	import ListPanel from '$components/admin/ListPanel.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
 	import StatusBadge from '$components/admin/StatusBadge.svelte';
@@ -10,21 +12,19 @@
 
 	let { data }: { data: PageData } = $props();
 
-	/**
-	 * Tableau de bord dense.
-	 *
-	 * Tout ce qui compte tient sans faire defiler : un bandeau de compteurs, puis
-	 * des listes serrees cote a cote. Le parti pris vient de l'usage — on ouvre
-	 * cet ecran vingt fois par jour pour savoir ou en est le site, pas pour lire.
-	 * Les explications sont donc parties ; ce qui reste, ce sont des lignes qui
-	 * menent quelque part.
-	 *
-	 * Chaque carte reste conditionnee a sa permission : une carte vide vaut mieux
-	 * qu'une carte absente, mais une carte qu'on n'a pas le droit d'ouvrir ne
-	 * doit pas exister.
-	 */
+	// Ce qui demande une action passe devant les compteurs et le suivi.
 	const work = $derived(buildWorklist(data.work, data.user));
-	const urgent = $derived(work.filter((item) => item.tone === 'urgent').length);
+	const groups = $derived(
+		[
+			{ title: 'En retard ou en échec', urgent: true },
+			{ title: 'En attente', urgent: false }
+		]
+			.map((group) => ({
+				...group,
+				items: work.filter((item) => (item.tone === 'urgent') === group.urgent)
+			}))
+			.filter((group) => group.items.length > 0)
+	);
 
 	const published = $derived(
 		data.surveyStatuses.find((row) => row.status === 'PUBLISHED')?.count ?? 0
@@ -83,38 +83,31 @@
 		: ''} publié{published > 1 ? 's' : ''} sur le site"
 />
 
+<div class="mb-8 flex flex-col gap-5">
+	{#each groups as group (group.title)}
+		<ListGroup title={group.title}>
+			{#each group.items as item (item.key)}
+				<ListRow
+					label={item.label}
+					description={item.detail}
+					href={item.href}
+					danger={group.urgent}
+				/>
+			{/each}
+		</ListGroup>
+	{:else}
+		<EmptyState
+			title="Rien n’attend de votre part"
+			description="Aucun brouillon en souffrance, aucune publication en retard, aucune synchronisation tombée."
+		/>
+	{/each}
+</div>
+
 {#if counters.length > 0}
 	<CounterStrip {counters} />
 {/if}
 
 <div class="grid gap-5 lg:grid-cols-2">
-	<ListPanel
-		title="À faire"
-		badge={urgent > 0 ? `${urgent} en retard` : undefined}
-		rows={work.length}
-		empty="Aucun brouillon en souffrance, aucune publication en retard, aucune synchronisation tombée."
-	>
-		{#each work as item (item.key)}
-			<li>
-				<a href={item.href} class="hover:bg-cream flex items-baseline gap-2.5 px-4 py-2 text-sm">
-					<!-- Le point est decoratif et le dit : ce qui distingue une urgence
-					     d'une tache, c'est la mention « en retard » de l'entete et l'ordre
-					     de la liste, jamais la pastille seule. -->
-					<span
-						aria-hidden="true"
-						class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full {item.tone === 'urgent'
-							? 'bg-danger'
-							: 'bg-ink/30'}"
-					></span>
-					<span class="min-w-0 flex-1">
-						<span class="font-medium underline decoration-2 underline-offset-2">{item.label}</span>
-						<span class="text-muted block text-xs">{item.detail}</span>
-					</span>
-				</a>
-			</li>
-		{/each}
-	</ListPanel>
-
 	{#if can(data.user, 'audit.read')}
 		<ListPanel
 			title="Dernières actions"

@@ -111,12 +111,12 @@
 		return tool.value === undefined ? marks.includes(tool.command) : format === tool.value;
 	}
 
-	const TOOL = 'rounded-field press min-h-11 px-3 text-sm font-medium';
+	const TOOL = 'btn btn-sm min-h-11';
 </script>
 
 {#if element}
 	<div
-		class="border-ink/20 bg-paper rounded-field absolute z-30 flex flex-wrap items-center gap-1 border p-1 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)]"
+		class="border-ink/20 bg-paper rounded-field absolute z-30 flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-1 border p-1 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)]"
 		style:top="{top}px"
 		style:left="{left}px"
 		style:transform="translateY(calc(-100% - 0.5rem))"
@@ -130,13 +130,13 @@
 				aria-pressed={isActive(tool)}
 				onmousedown={hold}
 				onclick={() => run(tool.command, tool.value)}
-				class="{TOOL} {isActive(tool) ? 'bg-ink text-paper hover:bg-ink-soft' : 'hover:bg-cream'}"
+				class="{TOOL} {isActive(tool) ? 'btn-primary' : 'btn-ghost'}"
 			>
 				{tool.label}
 			</button>
 		{/each}
 
-		<button type="button" title="Poser un lien" onmousedown={hold} onclick={addLink} class="{TOOL} hover:bg-cream">
+		<button type="button" title="Poser un lien" onmousedown={hold} onclick={addLink} class="{TOOL} btn-ghost">
 			Lien
 		</button>
 		<button
@@ -144,7 +144,7 @@
 			title="Retirer le lien"
 			onmousedown={hold}
 			onclick={() => run('unlink')}
-			class="{TOOL} hover:bg-cream"
+			class="{TOOL} btn-ghost"
 		>
 			Sans lien
 		</button>

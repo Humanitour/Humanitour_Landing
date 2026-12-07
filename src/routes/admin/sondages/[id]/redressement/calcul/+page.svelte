@@ -17,18 +17,19 @@
 	const trim = $derived(trimEdit ?? data.settings.trim);
 
 	let computing = $state(false);
-	let confirmingClear = $state(false);
 
 	const withMissing = $derived(data.integrity.filter((report) => report.missing > 0));
 	const untargeted = $derived(data.integrity.filter((report) => report.untargeted.length > 0));
 	const stale = $derived((latest?.unweighted ?? 0) > 0);
 	const publishBlocked = $derived(stale || !!latest?.marginsChanged);
+	// Une seule action principale a la fois : calculer, puis publier.
+	const computeNeeded = $derived(!latest || publishBlocked);
 </script>
 
 <Flash message={form?.message} />
 
-<div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
-	<div class="flex flex-col gap-6">
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+	<div class="flex min-w-0 flex-col gap-6">
 		<Panel
 			title="Contrôle d'intégrité"
 			description="Vérifié sur les réponses synchronisées à l'instant, avant tout calcul."
@@ -86,33 +87,36 @@
 				title="Paramètres du calage"
 				description="Raking ratio (fonction de distance exponentielle de Deville et Särndal) : les poids restent strictement positifs. Le calcul s'arrête dès que l'écart maximal entre une marge obtenue et sa cible passe sous le seuil ε."
 			>
-				<div class="flex flex-col gap-5">
-					<div class="flex flex-wrap gap-4">
-						<label class="flex flex-col gap-1.5">
-							<span class="text-sm font-semibold">Seuil de convergence ε</span>
-							<input
-								name="tolerance"
-								inputmode="decimal"
-								value={formatDecimal(data.settings.tolerance, 8)}
-								disabled={!editable}
-								class="border-ink/20 bg-paper rounded-field tabular min-h-11 w-36 border px-3 py-2"
-							/>
-							<span class="text-muted text-xs">en part : 0,0001 vaut 0,01 point</span>
-						</label>
-						<label class="flex flex-col gap-1.5">
-							<span class="text-sm font-semibold">Itérations au plus</span>
-							<input
-								name="maxIterations"
-								inputmode="numeric"
-								value={data.settings.maxIterations}
-								disabled={!editable}
-								class="border-ink/20 bg-paper rounded-field tabular min-h-11 w-28 border px-3 py-2"
-							/>
-						</label>
-					</div>
+				<div class="flex flex-col gap-6">
+					<fieldset>
+						<legend class="mb-2 text-sm font-semibold">Arrêt du calcul</legend>
+						<div class="flex flex-wrap items-start gap-4">
+							<label class="field">
+								<span class="field-label">Seuil de convergence ε</span>
+								<input
+									name="tolerance"
+									inputmode="decimal"
+									value={formatDecimal(data.settings.tolerance, 8)}
+									disabled={!editable}
+									class="input tabular w-36"
+								/>
+								<span class="field-hint">en part : 0,0001 vaut 0,01 point</span>
+							</label>
+							<label class="field">
+								<span class="field-label">Itérations au plus</span>
+								<input
+									name="maxIterations"
+									inputmode="numeric"
+									value={data.settings.maxIterations}
+									disabled={!editable}
+									class="input tabular w-36"
+								/>
+							</label>
+						</div>
+					</fieldset>
 
 					<fieldset class="flex flex-col gap-3">
-						<legend class="sr-only">Troncature des poids</legend>
+						<legend class="mb-1 text-sm font-semibold">Troncature des poids</legend>
 						<label class="flex min-h-11 items-center gap-3">
 							<input
 								type="checkbox"
@@ -120,29 +124,29 @@
 								checked={trim}
 								onchange={(event) => (trimEdit = event.currentTarget.checked)}
 								disabled={!editable}
-								class="size-5"
+								class="accent-ink size-5 shrink-0"
 							/>
-							<span class="text-sm font-semibold">Borner les poids (troncature)</span>
+							<span class="text-sm">Borner les poids</span>
 						</label>
 						<div class="flex flex-wrap gap-4" class:opacity-60={!trim}>
-							<label class="flex flex-col gap-1.5">
-								<span class="text-sm font-semibold">Borne basse L</span>
+							<label class="field">
+								<span class="field-label">Borne basse L</span>
 								<input
 									name="minWeight"
 									inputmode="decimal"
 									value={formatDecimal(data.settings.minWeight, 4)}
 									disabled={!editable}
-									class="border-ink/20 bg-paper rounded-field tabular min-h-11 w-28 border px-3 py-2"
+									class="input tabular w-28"
 								/>
 							</label>
-							<label class="flex flex-col gap-1.5">
-								<span class="text-sm font-semibold">Borne haute U</span>
+							<label class="field">
+								<span class="field-label">Borne haute U</span>
 								<input
 									name="maxWeight"
 									inputmode="decimal"
 									value={formatDecimal(data.settings.maxWeight, 4)}
 									disabled={!editable}
-									class="border-ink/20 bg-paper rounded-field tabular min-h-11 w-28 border px-3 py-2"
+									class="input tabular w-28"
 								/>
 							</label>
 						</div>
@@ -165,7 +169,7 @@
 								type="checkbox"
 								name="acceptMissing"
 								disabled={!editable}
-								class="mt-0.5 size-5 shrink-0"
+								class="accent-ink mt-0.5 size-5 shrink-0"
 							/>
 							<span class="text-sm">
 								Je constate les valeurs manquantes sur {withMissing
@@ -175,15 +179,13 @@
 							</span>
 						</label>
 					{/if}
-				</div>
 
-				{#snippet footer()}
 					{#if editable}
 						<div class="flex flex-wrap items-center gap-3">
 							<button
 								type="submit"
 								disabled={computing || data.variableCount === 0}
-								class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+								class="btn {computeNeeded ? 'btn-primary' : 'btn-tonal'}"
 							>
 								{computing ? 'Calcul en cours…' : 'Lancer le calcul'}
 							</button>
@@ -193,8 +195,12 @@
 									: 'Chaque calcul crée une nouvelle version, consignée au journal.'}
 							</p>
 						</div>
+					{:else}
+						<p class="text-muted text-sm">
+							Il faut le droit « Redresser un sondage » pour lancer un calcul.
+						</p>
 					{/if}
-				{/snippet}
+				</div>
 			</Panel>
 		</form>
 
@@ -222,20 +228,18 @@
 					<summary class="text-coral-ink min-h-11 cursor-pointer py-2 underline"
 						>Voir les {data.history.length} itérations en tableau</summary
 					>
-					<table class="mt-2 w-full max-w-sm text-sm">
-						<thead class="text-muted text-left text-xs">
+					<table class="data-table mt-2 max-w-sm text-sm">
+						<thead>
 							<tr>
-								<th scope="col" class="py-1 pr-3 font-semibold">Itération</th>
-								<th scope="col" class="py-1 pl-3 text-right font-semibold">Écart maximal</th>
+								<th scope="col">Itération</th>
+								<th scope="col" class="text-right">Écart maximal</th>
 							</tr>
 						</thead>
 						<tbody>
 							{#each data.history as step (step.iteration)}
-								<tr class="border-ink/10 border-t">
-									<td class="tabular py-1 pr-3">{step.iteration}</td>
-									<td class="tabular py-1 pl-3 text-right"
-										>{formatDecimal(step.maxDeviation * 100, 4)} pt</td
-									>
+								<tr>
+									<td class="tabular">{step.iteration}</td>
+									<td class="tabular text-right">{formatDecimal(step.maxDeviation * 100, 4)} pt</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -245,7 +249,7 @@
 		</Panel>
 	</div>
 
-	<aside class="flex flex-col gap-6">
+	<aside class="flex min-w-0 flex-col gap-6">
 		<Panel title="Dernier calcul">
 			{#if !latest || !diagnostics}
 				<p class="text-muted text-sm">
@@ -277,7 +281,8 @@
 				</dl>
 				<a
 					href="/admin/sondages/{data.survey.id}/redressement/qualite"
-					class="text-coral-ink mt-3 inline-block text-sm underline">Lire le tableau de bord qualité</a
+					class="text-coral-ink mt-3 inline-flex min-h-11 items-center text-sm underline"
+					>Lire le tableau de bord qualité</a
 				>
 			{/if}
 		</Panel>
@@ -302,60 +307,21 @@
 				{/if}
 
 				{#if editable}
-					<div class="mt-4 flex flex-wrap gap-2">
+					<div class="mt-4">
 						{#if latest.isPublished}
 							<form method="POST" action="?/unpublish" use:enhance>
-								<button
-									type="submit"
-									class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm"
-								>
-									Retirer du site
-								</button>
+								<button type="submit" class="btn btn-tonal">Retirer du site</button>
 							</form>
 						{:else}
 							<form method="POST" action="?/publish" use:enhance>
 								<button
 									type="submit"
 									disabled={publishBlocked}
-									class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold disabled:opacity-50"
+									class="btn max-w-full whitespace-normal {publishBlocked ? 'btn-tonal' : 'btn-primary'}"
 								>
 									Publier la lecture redressée
 								</button>
 							</form>
-						{/if}
-
-						{#if confirmingClear}
-							<form
-								method="POST"
-								action="?/clear"
-								use:enhance={() => {
-									confirmingClear = false;
-									return async ({ update }) => update();
-								}}
-								class="flex flex-wrap gap-2"
-							>
-								<button
-									type="submit"
-									class="bg-danger text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-								>
-									Confirmer l'effacement
-								</button>
-								<button
-									type="button"
-									onclick={() => (confirmingClear = false)}
-									class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm"
-								>
-									Annuler
-								</button>
-							</form>
-						{:else}
-							<button
-								type="button"
-								onclick={() => (confirmingClear = true)}
-								class="border-ink/25 text-danger bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm"
-							>
-								Effacer les poids
-							</button>
 						{/if}
 					</div>
 				{/if}
@@ -363,10 +329,23 @@
 				{#if data.survey.status === 'PUBLISHED' && latest.isPublished}
 					<a
 						href="/donnees/{data.survey.slug}?lecture=redresse"
-						class="text-coral-ink mt-4 inline-block text-sm underline"
+						class="text-coral-ink mt-3 inline-flex min-h-11 items-center text-sm underline"
 					>
 						Voir la lecture redressée
 					</a>
+				{/if}
+
+				{#if editable}
+					<!-- `details` : la confirmation en deux temps marche sans JavaScript. -->
+					<details class="border-ink/10 mt-5 border-t pt-4">
+						<summary class="btn btn-ghost text-danger">Effacer les poids</summary>
+						<p class="text-muted my-3 text-sm">
+							Les poids calculés sont effacés. Les marges saisies sont conservées.
+						</p>
+						<form method="POST" action="?/clear" use:enhance>
+							<button type="submit" class="btn btn-danger">Confirmer l'effacement</button>
+						</form>
+					</details>
 				{/if}
 			</Panel>
 		{/if}

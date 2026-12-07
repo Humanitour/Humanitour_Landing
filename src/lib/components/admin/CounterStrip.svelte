@@ -35,7 +35,7 @@
 	de l'ecran. Ils tiennent donc en hauteur d'une ligne de titre, et la place
 	gagnee va aux listes qui, elles, demandent une action.
 -->
-<div class="panel divide-ink/12 mb-5 grid divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+<div class="section-card divide-ink/10 mb-5 grid divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
 	{#each counters as counter (counter.label)}
 		{@const change = ratio(counter)}
 		<div class="px-4 py-3">

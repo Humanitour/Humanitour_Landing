@@ -19,7 +19,6 @@
 	let query = $state('');
 	let results: Hit[] = $state([]);
 	let active = $state(0);
-	let inputEl: HTMLInputElement | undefined = $state();
 
 	/**
 	 * Seul endroit du back-office qui interroge le serveur en JavaScript : une
@@ -33,6 +32,7 @@
 	function schedule(value: string) {
 		clearTimeout(timer);
 		if (value.trim() === '') {
+			sequence++;
 			results = [];
 			return;
 		}
@@ -62,8 +62,6 @@
 		query = '';
 		results = [];
 		active = 0;
-		// Le focus attend l ouverture reelle du dialogue natif.
-		queueMicrotask(() => inputEl?.focus());
 	}
 
 	function onWindowKeydown(event: KeyboardEvent) {
@@ -99,52 +97,60 @@
 
 <Dialog {open} title="Rechercher" onClose={() => (open = false)}>
 	<label class="sr-only" for="palette-champ">Votre recherche</label>
+	<!-- `data-autofocus` : la fenetre Kotbo y pose le focus a l'ouverture. -->
 	<input
-		bind:this={inputEl}
+		data-autofocus
 		id="palette-champ"
 		type="search"
+		role="combobox"
+		aria-expanded={results.length > 0}
+		aria-controls="palette-resultats"
+		aria-activedescendant={results.length > 0 ? `palette-resultat-${active}` : undefined}
+		autocomplete="off"
 		bind:value={query}
 		oninput={() => schedule(query)}
 		onkeydown={onFieldKeydown}
 		placeholder="Un sondage, un média, un compte"
-		class="border-ink/20 bg-paper rounded-field min-h-11 w-full border px-3 py-2"
+		class="input min-h-11"
 	/>
 
-	{#if results.length > 0}
-		<ul class="mt-3 flex flex-col gap-1">
-			{#each results as hit, index (hit.href + hit.title)}
-				<li>
-					<a
-						href={hit.href}
-						onclick={() => (open = false)}
-						class="rounded-field flex min-h-11 items-center justify-between gap-3 px-3 py-2 {index ===
-						active
-							? 'bg-cream'
-							: 'hover:bg-cream'}"
-					>
-						<span class="min-w-0">
-							<span class="block truncate text-sm font-medium">{hit.title}</span>
-							{#if hit.subtitle}
-								<span class="text-muted block truncate text-xs">{hit.subtitle}</span>
-							{/if}
-						</span>
-						<span class="text-muted shrink-0 text-xs">{KIND_LABELS[hit.kind] ?? hit.kind}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-	{:else if query.trim() !== ''}
-		<p class="text-muted mt-3 text-sm">Aucun résultat pour « {query} ».</p>
+	<ul id="palette-resultats" role="listbox" aria-label="Résultats" class="mt-3 flex flex-col gap-1">
+		{#each results as hit, index (hit.href + hit.title)}
+			<li role="presentation">
+				<a
+					id="palette-resultat-{index}"
+					role="option"
+					aria-selected={index === active}
+					href={hit.href}
+					onclick={() => (open = false)}
+					class="rounded-field flex min-h-11 items-center justify-between gap-3 px-3 py-2 {index ===
+					active
+						? 'bg-coral-wash'
+						: 'hover:bg-cream'}"
+				>
+					<span class="min-w-0">
+						<span class="block truncate text-sm font-medium">{hit.title}</span>
+						{#if hit.subtitle}
+							<span class="text-muted block truncate text-xs">{hit.subtitle}</span>
+						{/if}
+					</span>
+					<span class="text-muted shrink-0 text-xs">{KIND_LABELS[hit.kind] ?? hit.kind}</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
+	{#if results.length === 0 && query.trim() !== ''}
+		<p role="status" class="text-muted text-sm">
+			Aucun résultat pour « {query} ». Entrée ouvre la page de recherche.
+		</p>
 	{/if}
 
 	{#snippet footer()}
-		<p class="text-muted mr-auto text-xs">↑ ↓ pour circuler, Entrée pour ouvrir, Échap pour fermer</p>
-		<button
-			type="button"
-			onclick={() => (open = false)}
-			class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center justify-center border px-4 py-2 text-sm font-medium"
-		>
-			Fermer
-		</button>
+		<div class="flex items-center justify-end gap-3">
+			<p class="text-muted mr-auto text-xs pointer-coarse:hidden">
+				↑ ↓ pour circuler, Entrée pour ouvrir, Échap pour fermer
+			</p>
+			<button type="button" onclick={() => (open = false)} class="btn btn-ghost">Fermer</button>
+		</div>
 	{/snippet}
 </Dialog>

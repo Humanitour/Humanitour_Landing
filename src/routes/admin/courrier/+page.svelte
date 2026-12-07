@@ -18,12 +18,7 @@
 >
 	{#snippet action()}
 		{#if data.canManage}
-			<a
-				href="/admin/courrier/boites"
-				class="bg-ink text-paper press rounded-pill inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold"
-			>
-				Gérer les boîtes
-			</a>
+			<a href="/admin/courrier/boites" class="btn btn-primary min-h-11">Gérer les boîtes</a>
 		{/if}
 	{/snippet}
 </EmptyState>

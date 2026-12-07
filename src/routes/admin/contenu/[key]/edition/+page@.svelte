@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { Callout } from '@kotbo/ui';
+	import '../../../admin.css';
 	import { enhance } from '$app/forms';
 	import { setContentContext } from '$components/content/context';
 	import BlockFields from '$components/admin/editor/BlockFields.svelte';
@@ -340,13 +342,10 @@
 		if (!dirty) return;
 		event.preventDefault();
 	}
-
-	const BUTTON =
-		'press rounded-pill inline-flex min-h-11 items-center justify-center px-4 py-2 text-sm font-medium';
 </script>
 
 <svelte:head>
-	<title>{data.page.label}, édition — Back-office</title>
+	<title>{data.page.label}, édition, back-office</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -357,7 +356,7 @@
 	<header class="border-ink/12 bg-paper z-20 shrink-0 border-b">
 		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
 			<div class="flex min-w-0 items-center gap-3">
-				<a href="/admin/contenu" class="{BUTTON} border-ink/25 border">Quitter</a>
+				<a href="/admin/contenu" class="btn btn-ghost">Quitter</a>
 				<div class="min-w-0">
 					<p class="truncate font-semibold">{data.page.label}</p>
 					<p class="text-muted truncate text-xs">{data.page.href}</p>
@@ -377,7 +376,7 @@
 
 				<button
 					type="button"
-					class="{BUTTON} border-ink/25 border lg:hidden"
+					class="btn btn-tonal lg:hidden"
 					aria-expanded={panelOpen}
 					onclick={() => (panelOpen = !panelOpen)}
 				>
@@ -386,10 +385,10 @@
 
 				{#if editable}
 					{#if resetting}
-						<button type="button" class="{BUTTON} bg-danger text-paper font-semibold" onclick={reset}>
+						<button type="button" class="btn bg-danger text-paper" onclick={reset}>
 							Confirmer, remplacer la page
 						</button>
-						<button type="button" class="{BUTTON} border-ink/25 border" onclick={() => (resetting = false)}>
+						<button type="button" class="btn btn-ghost" onclick={() => (resetting = false)}>
 							Annuler
 						</button>
 					{:else}
@@ -400,7 +399,7 @@
 						-->
 						<button
 							type="button"
-							class="{BUTTON} border-ink/25 border disabled:opacity-40"
+							class="btn btn-ghost"
 							disabled={!data.hasTemplate}
 							onclick={() => (resetting = true)}
 							title={data.hasTemplate
@@ -431,7 +430,7 @@
 						<button
 							type="submit"
 							disabled={broken.length > 0}
-							class="{BUTTON} border-ink/25 border font-semibold disabled:opacity-40"
+							class="btn {publishable ? 'btn-tonal' : 'btn-primary'}"
 						>
 							Enregistrer
 						</button>
@@ -441,7 +440,7 @@
 				{#if publishable}
 					{#if data.status === 'PUBLISHED'}
 						<form method="POST" action="?/unpublish" use:enhance>
-							<button type="submit" class="{BUTTON} border-ink/25 border">Dépublier</button>
+							<button type="submit" class="btn btn-ghost">Dépublier</button>
 						</form>
 					{/if}
 					<form
@@ -458,7 +457,7 @@
 						<button
 							type="submit"
 							disabled={broken.length > 0}
-							class="{BUTTON} bg-ink text-paper font-semibold disabled:opacity-40"
+							class="btn btn-primary"
 						>
 							Enregistrer et publier
 						</button>
@@ -468,33 +467,33 @@
 		</div>
 
 		{#if resetting}
-			<p class="border-ink/12 bg-cream border-t px-4 py-2 text-sm" role="status">
+			<Callout variant="warning" class="mx-4 mb-2">
 				« Réinitialiser » remplace les {blocks.length} section{blocks.length > 1 ? 's' : ''} à l'écran
 				par la version d'origine de la page, celle qui est écrite dans le code du site. Rien ne part
 				en base avant que vous enregistriez.
-			</p>
+			</Callout>
 		{/if}
 
 		{#if resetError}
-			<p class="bg-danger text-paper px-4 py-2 text-sm font-medium" role="status">{resetError}</p>
+			<Callout variant="danger" class="mx-4 mb-2">{resetError}</Callout>
 		{/if}
 
 		{#if form?.message}
-			<p class="border-ink/12 bg-cream border-t px-4 py-2 text-sm" role="status">{form.message}</p>
+			<Callout class="mx-4 mb-2">{form.message}</Callout>
 		{/if}
 
 		{#if broken.length > 0}
-			<p class="bg-danger text-paper px-4 py-2 text-sm font-medium" role="status">
+			<Callout variant="danger" class="mx-4 mb-2">
 				{broken.length} section{broken.length > 1 ? 's' : ''} à corriger avant d'enregistrer :
 				{broken.map((block) => labelOf(block.type)).join(', ')}.
-			</p>
+			</Callout>
 		{/if}
 
 		{#if data.fromTemplate}
-			<p class="border-ink/12 bg-cream border-t px-4 py-2 text-sm" role="status">
+			<Callout class="mx-4 mb-2">
 				Cette page n'a jamais été enregistrée : vous partez de son modèle d'origine, celui que le
 				site sert aujourd'hui.
-			</p>
+			</Callout>
 		{/if}
 	</header>
 
@@ -520,7 +519,7 @@
 					{#if editable}
 						<button
 							type="button"
-							class="{BUTTON} bg-ink text-paper mt-6 font-semibold"
+							class="btn btn-primary mt-6"
 							onclick={() => {
 								adding = -1;
 								panelOpen = true;
@@ -537,7 +536,7 @@
 					<div class="group/add relative h-0">
 						<button
 							type="button"
-							class="border-ink/30 text-muted hover:border-ink hover:text-ink bg-paper rounded-pill absolute top-0 left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center border border-dashed px-4 text-sm font-semibold opacity-0 transition-opacity group-hover/add:opacity-100 focus:opacity-100"
+							class="btn btn-sm border-ink/30 bg-paper absolute top-0 left-1/2 z-10 min-h-11 -translate-x-1/2 -translate-y-1/2 border-dashed opacity-0 transition-opacity group-hover/add:opacity-100 focus:opacity-100 pointer-coarse:opacity-100"
 							onclick={() => {
 								adding = index - 1;
 								selected = null;
@@ -573,7 +572,7 @@
 				<div class="border-ink/12 border-t p-8 text-center">
 					<button
 						type="button"
-						class="{BUTTON} border-ink/30 border border-dashed"
+						class="btn btn-tonal"
 						onclick={() => {
 							adding = blocks.length - 1;
 							selected = null;
@@ -596,26 +595,24 @@
 			{#if adding !== null}
 				<div class="border-ink/12 bg-paper flex items-center justify-between gap-3 border-b px-4 py-3">
 					<h2 class="font-semibold">Ajouter une section</h2>
-					<button type="button" class="text-muted text-sm underline" onclick={() => (adding = null)}>
+					<button type="button" class="btn btn-ghost btn-sm" onclick={() => (adding = null)}>
 						Fermer
 					</button>
 				</div>
 				<div class="flex flex-col gap-5 p-4">
 					{#each data.blockLibrary as group (group.label)}
 						<div>
-							<p class="text-muted mb-2 text-xs font-semibold tracking-wide uppercase">
-								{group.label}
-							</p>
+							<p class="text-muted mb-2 text-xs font-semibold">{group.label}</p>
 							<ul class="flex flex-col gap-2">
 								{#each group.types as type (type.key)}
 									<li>
 										<button
 											type="button"
 											onclick={() => onAdd(type.key, adding ?? blocks.length - 1)}
-											class="border-ink/15 hover:border-ink/40 bg-paper rounded-field block w-full border p-3 text-left"
+											class="list-row list-row--pressable border-ink/15 bg-paper rounded-field flex-col items-start gap-0.5 border"
 										>
-											<span class="block text-sm font-semibold">{type.label}</span>
-											<span class="text-muted block text-xs">{type.description}</span>
+											<span class="text-sm font-semibold">{type.label}</span>
+											<span class="text-muted text-xs">{type.description}</span>
 										</button>
 									</li>
 								{/each}
@@ -631,20 +628,14 @@
 							Section {currentIndex + 1} sur {blocks.length}
 						</p>
 					</div>
-					<button
-						type="button"
-						class="text-muted text-sm underline"
-						onclick={() => (selected = null)}
-					>
+					<button type="button" class="btn btn-ghost btn-sm" onclick={() => (selected = null)}>
 						Fermer
 					</button>
 				</div>
 
 				<div class="p-4">
 					{#if current.invalid}
-						<p class="bg-danger text-paper rounded-field mb-4 px-3 py-2 text-sm" role="status">
-							{current.invalid}
-						</p>
+						<Callout variant="danger" class="mb-4">{current.invalid}</Callout>
 					{/if}
 
 					<!--
@@ -685,8 +676,8 @@
 						<ul class="text-muted mt-2 flex flex-col gap-1 text-sm">
 							{#each data.tokenList as token (token.token)}
 								<li>
-									<code class="bg-paper rounded px-1">{token.token}</code>
-									— {token.label}
+									<code class="bg-paper rounded px-1 break-all">{token.token}</code>
+									: {token.label}
 								</li>
 							{/each}
 						</ul>
@@ -694,7 +685,7 @@
 
 					<a
 						href="/admin/contenu/{data.page.key.toLowerCase()}"
-						class="text-coral-ink mt-6 inline-block text-sm underline"
+						class="btn btn-tonal mt-6"
 					>
 						Ouvrir l'éditeur en formulaire
 					</a>

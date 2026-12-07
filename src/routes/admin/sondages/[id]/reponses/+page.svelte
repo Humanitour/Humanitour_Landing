@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Callout } from '@kotbo/ui';
 	import EmptyState from '$components/admin/EmptyState.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
 	import Panel from '$components/admin/Panel.svelte';
@@ -32,7 +33,7 @@
 	const tableWidth = $derived(`${12 + data.questions.length * 13}rem`);
 </script>
 
-<svelte:head><title>Réponses — {data.survey.title}</title></svelte:head>
+<svelte:head><title>Réponses, {data.survey.title}</title></svelte:head>
 
 <PageHeader
 	title="Réponses"
@@ -44,10 +45,7 @@
 >
 	{#snippet actions()}
 		{#if can(data.user, 'survey.sync')}
-			<a
-				href="/admin/sondages/{data.survey.id}/openforms"
-				class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center justify-center border px-4 py-2 text-sm font-semibold"
-			>
+			<a href="/admin/sondages/{data.survey.id}/openforms" class="btn btn-tonal">
 				Collecte Openforms
 			</a>
 		{/if}
@@ -62,21 +60,25 @@
 			: "Cette enquête n'a jamais été synchronisée. Reliez un formulaire et lancez une passe depuis la collecte Openforms."}
 	/>
 {:else}
-	<p class="mb-5 text-sm" aria-live="polite">
-		{#if data.filter}
-			<span class="font-semibold">{formatCount(data.filtered)}</span> répondant(s) sur
-			{formatCount(data.total)} ont répondu « {data.filter.modalityLabel} » à « {data.filter
-				.questionLabel} ».
-			<a href={href({ q: null, m: null })} class="text-coral-ink ml-1 underline">
-				Retirer le filtre
-			</a>
-		{:else}
+	{#if data.filter}
+		<Callout class="mb-5">
+			<p>
+				<span class="font-semibold">{formatCount(data.filtered)}</span> répondant(s) sur
+				{formatCount(data.total)} ont répondu « {data.filter.modalityLabel} » à « {data.filter
+					.questionLabel} ».
+			</p>
+			{#snippet actions()}
+				<a href={href({ q: null, m: null })} class="btn btn-tonal btn-sm">Retirer le filtre</a>
+			{/snippet}
+		</Callout>
+	{:else}
+		<p class="mb-5 text-sm">
 			<span class="font-semibold">{formatCount(data.total)}</span> répondant(s).
-			<span class="text-muted"
-				>Choisissez une modalité pour restreindre la page à ceux qui l'ont donnée.</span
-			>
-		{/if}
-	</p>
+			<span class="text-muted">
+				Choisissez une modalité pour restreindre la page à ceux qui l'ont donnée.
+			</span>
+		</p>
+	{/if}
 
 	<Panel
 		title="Décompte par question"
@@ -84,9 +86,9 @@
 			data.filtered
 		)} répondant(s) affichés. Un choix multiple dépasse 100 % au total."
 	>
-		<div class="grid gap-x-8 gap-y-6 md:grid-cols-2">
+		<div class="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 md:grid-cols-2">
 			{#each data.questions as question (question.id)}
-				<section aria-labelledby="tally-{question.id}">
+				<section aria-labelledby="tally-{question.id}" class="min-w-0">
 					<h3 id="tally-{question.id}" class="text-sm font-semibold">{question.label}</h3>
 					<ul class="mt-2 flex flex-col">
 						{#each question.tally.rows as row (row.key)}
@@ -96,14 +98,14 @@
 										? href({ q: null, m: null })
 										: href({ q: question.code, m: row.key })}
 									aria-current={isActive(question.code, row.key) ? 'true' : undefined}
-									class="rounded-field hover:bg-cream grid min-h-11 grid-cols-[1fr_auto] items-center gap-x-3 px-2 py-1 text-sm {isActive(
+									class="rounded-field grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-2 py-1 text-sm {isActive(
 										question.code,
 										row.key
 									)
-										? 'bg-cream font-semibold'
-										: ''}"
+										? 'bg-coral-wash font-semibold'
+										: 'hover:bg-cream'}"
 								>
-									<span class="min-w-0 truncate {row.isNonResponse ? 'text-muted italic' : ''}">
+									<span class="truncate {row.isNonResponse ? 'text-muted italic' : ''}">
 										{row.label}
 									</span>
 									<span class="tabular text-right">
@@ -115,9 +117,7 @@
 										aria-hidden="true"
 									>
 										<span
-											class="block h-full rounded-full {row.isNonResponse
-												? 'bg-muted'
-												: 'bg-coral'}"
+											class="block h-full rounded-full {row.isNonResponse ? 'bg-muted' : 'bg-coral'}"
 											style:width="{Math.min(row.share, 1) * 100}%"
 										></span>
 									</span>
@@ -142,12 +142,13 @@
 	<Table
 		empty={data.responses.length === 0}
 		emptyTitle="Aucun répondant pour ce filtre"
+		emptyDescription="Retirez le filtre pour revoir toutes les réponses."
 		minWidth={tableWidth}
 	>
 		{#snippet head()}
-			<th class="bg-cream sticky left-0 px-4 py-3 text-left whitespace-nowrap">Reçue le</th>
+			<th scope="col" class="sticky left-0 bg-(--surface-container) whitespace-nowrap">Reçue le</th>
 			{#each data.questions as question (question.id)}
-				<th class="max-w-52 px-3 py-3 text-left font-semibold" title={question.label}>
+				<th scope="col" class="max-w-52" title={question.label}>
 					<span class="line-clamp-2">{question.label}</span>
 				</th>
 			{/each}
@@ -155,14 +156,15 @@
 
 		{#snippet body()}
 			{#each data.responses as response (response.id)}
-				<tr class="border-ink/12 border-t align-top">
-					<td class="bg-paper sticky left-0 px-4 py-2 whitespace-nowrap">
+				<tr class="align-top">
+					<td class="bg-paper sticky left-0 whitespace-nowrap">
 						{formatDate(response.collectedAt)}
 					</td>
 					{#each response.cells as cell, index (data.questions[index]?.id ?? index)}
-						<td class="max-w-52 px-3 py-2">
+						<td class="max-w-52">
 							{#if cell.missing}
-								<span class="text-muted" aria-label="Pas de réponse enregistrée">·</span>
+								<span class="text-muted" aria-hidden="true">·</span>
+								<span class="sr-only">Pas de réponse enregistrée</span>
 							{:else}
 								<span
 									class="line-clamp-3 {cell.isNonResponse ? 'text-muted italic' : ''}"
@@ -177,29 +179,16 @@
 	</Table>
 
 	{#if data.window.pageCount > 1}
-		<nav
-			aria-label="Pages de réponses"
-			class="mt-4 flex flex-wrap items-center justify-between gap-3"
-		>
+		<nav aria-label="Pages de réponses" class="mt-4 flex flex-wrap items-center justify-between gap-3">
 			<span class="text-muted text-sm">
 				Page {data.window.page} sur {data.window.pageCount}
 			</span>
-			<div class="flex gap-2">
+			<div class="flex flex-wrap gap-2">
 				{#if data.window.page > 1}
-					<a
-						href={href({ page: data.window.page - 1 })}
-						class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium"
-					>
-						Plus récentes
-					</a>
+					<a href={href({ page: data.window.page - 1 })} class="btn btn-tonal">Plus récentes</a>
 				{/if}
 				{#if data.window.page < data.window.pageCount}
-					<a
-						href={href({ page: data.window.page + 1 })}
-						class="border-ink/25 bg-paper press rounded-pill inline-flex min-h-11 items-center border px-4 py-2 text-sm font-medium"
-					>
-						Plus anciennes
-					</a>
+					<a href={href({ page: data.window.page + 1 })} class="btn btn-tonal">Plus anciennes</a>
 				{/if}
 			</div>
 		</nav>

@@ -197,9 +197,9 @@
 	}
 </script>
 
-<div class="flex flex-col gap-1.5">
-	<span class="text-sm font-semibold">{label}</span>
-	{#if help}<span class="text-muted text-xs">{help}</span>{/if}
+<div class="field gap-1.5">
+	<span class="field-label mb-0">{label}</span>
+	{#if help}<span class="field-hint mt-0">{help}</span>{/if}
 
 	{#if enhanced && !disabled}
 		<!--
@@ -229,9 +229,7 @@
 						aria-pressed={isActive(tool)}
 						onmousedown={holdSelection}
 						onclick={() => apply(tool.command, tool.value)}
-						class="rounded-field press min-h-11 px-3 py-1.5 text-sm font-medium {isActive(tool)
-							? 'bg-ink text-paper hover:bg-ink-soft'
-							: 'hover:bg-cream'}"
+						class="btn btn-sm min-h-11 {isActive(tool) ? 'btn-primary' : 'btn-ghost'}"
 					>
 						{tool.label}
 					</button>
@@ -242,7 +240,7 @@
 					title="Poser un lien sur le texte sélectionné"
 					onmousedown={holdSelection}
 					onclick={addLink}
-					class="hover:bg-cream rounded-field press min-h-11 px-3 py-1.5 text-sm font-medium"
+					class="btn btn-ghost btn-sm min-h-11"
 				>
 					Lien
 				</button>
@@ -251,7 +249,7 @@
 					title="Retirer le lien du texte sélectionné"
 					onmousedown={holdSelection}
 					onclick={() => apply('unlink')}
-					class="hover:bg-cream rounded-field press min-h-11 px-3 py-1.5 text-sm font-medium"
+					class="btn btn-ghost btn-sm min-h-11"
 				>
 					Retirer le lien
 				</button>
@@ -282,11 +280,6 @@
 
 		<input type="hidden" {name} bind:this={hidden} />
 	{:else}
-		<textarea
-			{name}
-			rows="6"
-			{disabled}
-			class="border-ink/20 bg-paper rounded-field min-h-11 border px-3 py-2">{toPlainText(doc)}</textarea
-		>
+		<textarea {name} rows="6" {disabled} aria-label={label} class="input">{toPlainText(doc)}</textarea>
 	{/if}
 </div>
