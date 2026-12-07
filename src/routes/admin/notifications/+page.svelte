@@ -3,11 +3,17 @@
 	import EmptyState from '$components/admin/EmptyState.svelte';
 	import Flash from '$components/admin/Flash.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
-	import Panel from '$components/admin/Panel.svelte';
 	import { formatDate } from '$lib/shared/format';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	const groups = $derived(
+		[
+			{ title: 'Non lues', items: data.notifications.filter((item) => item.unread) },
+			{ title: 'Déjà lues', items: data.notifications.filter((item) => !item.unread) }
+		].filter((group) => group.items.length > 0)
+	);
 </script>
 
 <svelte:head><title>Notifications, back-office</title></svelte:head>
@@ -19,12 +25,7 @@
 	{#snippet actions()}
 		{#if data.notifications.some((notification) => notification.unread)}
 			<form method="POST" action="?/markAllRead" use:enhance>
-				<button
-					type="submit"
-					class="border-ink/25 press bg-paper rounded-pill inline-flex min-h-11 items-center justify-center border px-4 py-2 text-sm font-medium"
-				>
-					Tout marquer comme lu
-				</button>
+				<button type="submit" class="btn btn-primary min-h-11">Tout marquer comme lu</button>
 			</form>
 		{/if}
 	{/snippet}
@@ -38,30 +39,31 @@
 		description="Les publications, imports et mises en ligne de l'équipe apparaîtront ici."
 	/>
 {:else}
-	<Panel>
-		<ul class="flex flex-col">
-			{#each data.notifications as notification (notification.id)}
-				<li class="border-ink/12 border-b last:border-0">
-					<a
-						href={notification.href}
-						class="hover:bg-cream flex flex-wrap items-baseline justify-between gap-3 px-2 py-3"
-					>
-						<span class="min-w-0">
-							<span class="flex items-center gap-2">
-								{#if notification.unread}
-									<span class="bg-coral h-2 w-2 shrink-0 rounded-full" aria-hidden="true"></span>
-									<span class="sr-only">Non lue.</span>
-								{/if}
-								<span class="font-semibold">{notification.title}</span>
+	{#each groups as group (group.title)}
+		<section class="mb-6">
+			<h2 class="text-muted mb-2 px-1 text-sm font-semibold">{group.title}</h2>
+			<ul class="section-card-flush list-rows">
+				{#each group.items as notification (notification.id)}
+					<li>
+						<a
+							href={notification.href}
+							class="list-row list-row--pressable flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3"
+						>
+							<span class="min-w-0 break-words">
+								<span class="list-row__label {notification.unread ? 'font-bold' : ''}">
+									{notification.title}
+								</span>
+								<span class="list-row__desc">{notification.description}</span>
 							</span>
-							<span class="text-muted mt-0.5 block text-sm">{notification.description}</span>
-						</span>
-						<span class="text-muted shrink-0 text-xs">
-							{#if notification.actor}{notification.actor}, {/if}{formatDate(notification.createdAt)}
-						</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</Panel>
+							<span class="text-muted shrink-0 text-xs">
+								{#if notification.actor}{notification.actor}, {/if}{formatDate(
+									notification.createdAt
+								)}
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/each}
 {/if}
