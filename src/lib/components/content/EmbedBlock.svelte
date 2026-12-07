@@ -1,6 +1,7 @@
 <script lang="ts">
 	import HelloAssoEmbed from '$components/HelloAssoEmbed.svelte';
 	import PolarstepsEmbed from '$components/PolarstepsEmbed.svelte';
+	import PresentationVideo from '$components/PresentationVideo.svelte';
 	import TourMap from '$components/TourMap.svelte';
 	import { reveal } from '$lib/actions/reveal';
 	import { SPACING_KEYS, SURFACE_KEYS } from '$lib/shared/content/blocks/common';
@@ -42,17 +43,7 @@
 		<!-- `id` : la cible des boutons d’adhésion du site (`DONATE_PATH`). -->
 		<div id="don" class="mt-10 max-w-3xl scroll-mt-24"><HelloAssoEmbed /></div>
 	{:else if kind === 'video'}
-		<!-- Les sous-titres sont incrustés dans l'image. -->
-		<!-- svelte-ignore a11y_media_has_caption -->
-		<video
-			class="rounded-panel bg-ink mt-10 aspect-video w-full max-w-3xl"
-			src="/videos/humanitour.mp4"
-			poster="/videos/humanitour.jpg"
-			aria-label="Vidéo de présentation d’Humanitour, sous-titrée"
-			controls
-			playsinline
-			preload="none"
-		></video>
+		<PresentationVideo class="mt-10 max-w-3xl" />
 	{:else if kind === 'image' && image}
 		<div class="photo-block mt-10" use:reveal>
 			<img
