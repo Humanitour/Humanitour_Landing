@@ -1,5 +1,7 @@
 <script lang="ts">
+	import HelloAssoEmbed from '$components/HelloAssoEmbed.svelte';
 	import PolarstepsEmbed from '$components/PolarstepsEmbed.svelte';
+	import PresentationVideo from '$components/PresentationVideo.svelte';
 	import RichText from '$components/RichText.svelte';
 	import TourMap from '$components/TourMap.svelte';
 	import { reveal } from '$lib/actions/reveal';
@@ -27,7 +29,16 @@
 	const aside = $derived(
 		read.choice(
 			'aside',
-			['aucun', 'image', 'photos', 'liste', 'manuscrit', 'carte', 'carnet'] as const,
+			[
+				'aucun',
+				'image',
+				'photos',
+				'liste',
+				'manuscrit',
+				'carte',
+				'carnet',
+				'don'
+			] as const,
 			'aucun'
 		)
 	);
@@ -131,6 +142,10 @@
 		</div>
 
 		<Buttons items={read.list('buttons')} {surface} />
+
+		{#if aside === 'don'}
+			<PresentationVideo class="mt-10" />
+		{/if}
 	</div>
 {/snippet}
 
@@ -228,6 +243,9 @@
 		<div use:reveal><TourMap /></div>
 	{:else if aside === 'carnet'}
 		<PolarstepsEmbed />
+	{:else if aside === 'don'}
+		<!-- `id` : la cible des boutons d’adhésion du site (`DONATE_PATH`). -->
+		<div id="don" class="scroll-mt-24"><HelloAssoEmbed /></div>
 	{/if}
 {/snippet}
 

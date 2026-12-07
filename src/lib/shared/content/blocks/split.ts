@@ -57,7 +57,8 @@ export const splitType = defineBlockType({
 				{ value: 'liste', label: 'Une liste de mentions' },
 				{ value: 'manuscrit', label: 'Une note manuscrite' },
 				{ value: 'carte', label: 'La carte du tour' },
-				{ value: 'carnet', label: 'Le carnet de route Polarsteps' }
+				{ value: 'carnet', label: 'Le carnet de route Polarsteps' },
+				{ value: 'don', label: 'La campagne : le don à côté, la vidéo sous le texte' }
 			],
 			fallback: 'aucun'
 		},
