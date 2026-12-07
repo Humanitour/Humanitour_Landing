@@ -71,3 +71,11 @@
 		text-decoration: none;
 	}
 }
+
+/* Hors couche et classe doublee : doit passer devant le style scope de la Modal. */
+@media (pointer: coarse) {
+	.kotbo-modal__close.kotbo-modal__close {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+	}
+}

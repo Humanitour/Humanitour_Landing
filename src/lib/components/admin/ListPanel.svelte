@@ -41,8 +41,8 @@
 	{/if}
 
 	{#if href && linkLabel}
-		<footer class="border-ink/12 bg-cream border-t px-4 py-2">
-			<a href={href} class="text-coral-ink text-sm underline">{linkLabel}</a>
+		<footer class="border-ink/12 bg-cream border-t px-4">
+			<a href={href} class="text-coral-ink inline-flex min-h-11 items-center text-sm underline">{linkLabel}</a>
 		</footer>
 	{/if}
 </section>
