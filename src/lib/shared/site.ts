@@ -183,6 +183,16 @@ export const POLLING = {
 	commissionUrl: 'https://www.commission-des-sondages.fr'
 } as const;
 
+/**
+ * Bandeau affiche en tete des pages publiques : precision reglementaire sur
+ * l'absence de redressement politique et la publication de donnees brutes.
+ */
+export const SURVEY_NOTICE = {
+	text: "Notre enquête de terrain n'est pas un sondage au sens de l'article 1er de la loi du 19 juillet 1977, car elle n'a pas fait l'objet de redressement politique. Les données publiées sont 100 % brutes, par souci de transparence.",
+	linkLabel: 'Notre méthode',
+	linkHref: '/methodologie'
+} as const;
+
 export const LICENSES = {
 	code: { name: 'AGPL-3.0', url: 'https://www.gnu.org/licenses/agpl-3.0.html' },
 	data: { name: 'ODbL 1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/' }

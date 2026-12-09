@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Footer from '$components/Footer.svelte';
 	import Header from '$components/Header.svelte';
+	import NoticeBanner from '$components/NoticeBanner.svelte';
 
 	let { children } = $props();
 </script>
@@ -15,6 +16,7 @@
 </a>
 
 <div class="flex min-h-full flex-col">
+	<NoticeBanner />
 	<Header />
 	<main id="contenu" class="flex-1">
 		{@render children()}
