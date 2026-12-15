@@ -72,6 +72,17 @@ describe('distribution', () => {
 		expect(result.bars.find((bar) => bar.key === 'oui')?.share).toBe(1);
 	});
 
+	it('retire aussi les modalites declarees en non-reponse de la base', () => {
+		const modalities = [modality('oui'), modality('non'), modality('abstention', true)];
+		const rows = [...answers('oui', 30), ...answers('non', 20), ...answers('abstention', 50)];
+		const result = distribution(rows, modalities, { includeNonResponses: false });
+
+		expect(result.bars.some((bar) => bar.isNonResponse)).toBe(false);
+		expect(result.respondents).toBe(50);
+		expect(result.bars.find((bar) => bar.key === 'oui')?.share).toBeCloseTo(30 / 50);
+		expect(result.bars.find((bar) => bar.key === 'non')?.share).toBeCloseTo(20 / 50);
+	});
+
 	it('ne compte qu une fois un repondant ayant coche plusieurs modalites', () => {
 		const rows: AnswerRow[] = [
 			{ responseId: 'a', modalityKey: 'oui' },

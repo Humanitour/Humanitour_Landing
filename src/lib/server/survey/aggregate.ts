@@ -126,9 +126,18 @@ function compareModalityKeys(a: string, b: string): number {
  * parts qui ne sommaient plus a 100 % : le repondant a qui la question n a pas
  * ete posee restait au denominateur. On la retire donc AVANT de compter.
  */
-function retained(answers: readonly AnswerRow[], options: AggregateOptions): readonly AnswerRow[] {
+function retained(
+	answers: readonly AnswerRow[],
+	declared: readonly ModalityDescriptor[],
+	options: AggregateOptions
+): readonly AnswerRow[] {
 	if (options.includeNonResponses !== false) return answers;
-	return answers.filter((answer) => !isNonResponseKey(answer.modalityKey));
+	const nonResponseKeys = new Set(
+		declared.filter((modality) => modality.isNonResponse).map((modality) => modality.key)
+	);
+	return answers.filter(
+		(answer) => !isNonResponseKey(answer.modalityKey) && !nonResponseKeys.has(answer.modalityKey)
+	);
 }
 
 /** Repondants distincts : un repondant ayant coche trois cases ne compte qu une fois. */
@@ -194,7 +203,7 @@ export function distribution(
 	declared: readonly ModalityDescriptor[],
 	options: AggregateOptions = {}
 ): DistributionResult {
-	const answers = retained(allAnswers, options);
+	const answers = retained(allAnswers, declared, options);
 	const { raw, weighted } = countByModality(answers, options.weights);
 	const respondents = countRespondents(answers);
 	const weightedRespondents = weighRespondents(answers, options.weights);
@@ -425,8 +434,8 @@ export function crosstab(
 	yDeclared: readonly ModalityDescriptor[],
 	options: AggregateOptions = {}
 ): CrosstabResult {
-	xAnswers = retained(xAnswers, options);
-	yAnswers = retained(yAnswers, options);
+	xAnswers = retained(xAnswers, xDeclared, options);
+	yAnswers = retained(yAnswers, yDeclared, options);
 	const { raw: counted, weighted } = pairs(xAnswers, yAnswers, options.weights);
 
 	const observedX = [...counted.keys()].map((key) => key.split('\u0000')[0] ?? '');
