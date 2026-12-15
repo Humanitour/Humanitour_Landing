@@ -15,4 +15,9 @@ describe('normalizeOrigin', () => {
 		expect(normalizeOrigin('http://localhost:5173')).toBe('http://localhost:5173');
 		expect(normalizeOrigin('""')).toBe('');
 	});
+
+	it('répare un schéma mal saisi, sans le coller devant https', () => {
+		expect(normalizeOrigin('httpz://humanitour.fr')).toBe('https://humanitour.fr');
+		expect(normalizeOrigin('https://humanitour.fr')).toBe('https://humanitour.fr');
+	});
 });

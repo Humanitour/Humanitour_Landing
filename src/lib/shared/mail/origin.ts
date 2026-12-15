@@ -6,5 +6,7 @@
 export function normalizeOrigin(raw: string): string {
 	const value = raw.replace(/["'\s]/g, '').replace(/\/+$/, '');
 	if (!value) return '';
-	return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+	if (/^https?:\/\//i.test(value)) return value;
+	// shortcut: un schéma mal saisi (httpz://) est remplacé par https, à corriger dans PUBLIC_SITE_URL
+	return `https://${value.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')}`;
 }
