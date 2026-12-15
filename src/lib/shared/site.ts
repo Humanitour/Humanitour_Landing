@@ -188,7 +188,7 @@ export const POLLING = {
  * l'absence de redressement politique et la publication de donnees brutes.
  */
 export const SURVEY_NOTICE = {
-	text: "Notre enquête de terrain n'est pas un sondage au sens de l'article 1er de la loi du 19 juillet 1977, car elle n'a pas fait l'objet de redressement politique. Les données publiées sont 100 % brutes, par souci de transparence.",
+	text: "Notre première enquête de terrain ne porte pas le nom de sondage car elle n'a pas fait l'objet de redressement politique. Nous publions des données 100 % brutes, par souci de transparence.",
 	linkLabel: 'Notre méthode',
 	linkHref: '/methodologie'
 } as const;
