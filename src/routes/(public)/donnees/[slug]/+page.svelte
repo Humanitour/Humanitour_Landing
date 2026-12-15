@@ -550,7 +550,7 @@
 								checked={data.selection.includeNonResponses}
 								class="accent-coral h-5 w-5 shrink-0"
 							/>
-							<span>Compter les « je ne sais pas »</span>
+							<span>Compter les non-réponses (abstention, « je ne sais pas »)</span>
 						</label>
 						{#if data.groupable}
 							<label class="flex min-h-11 items-center gap-3">
