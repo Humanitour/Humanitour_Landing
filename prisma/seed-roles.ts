@@ -18,7 +18,7 @@ if (!connectionString) {
 
 const TEAM: Permission[] = ['planning.read'];
 const FIELD: Permission[] = ['field.use', 'planning.read', 'survey.read'];
-const REFERENT: Permission[] = [...FIELD, 'planning.write', 'mail.use'];
+const REFERENT: Permission[] = [...FIELD, 'planning.write'];
 
 const ROLES: [slug: string, name: string, description: string, permissions: Permission[]][] = [
 	[
@@ -39,8 +39,6 @@ const ROLES: [slug: string, name: string, description: string, permissions: Perm
 			'content.publish',
 			'newsletter.read',
 			'newsletter.send',
-			'mail.use',
-			'mail.admin',
 			'planning.read',
 			'planning.write',
 			'field.use',
@@ -55,7 +53,7 @@ const ROLES: [slug: string, name: string, description: string, permissions: Perm
 	[
 		'responsable-numerique',
 		'Responsable numérique',
-		'Le site, les réglages techniques et les boîtes mail.',
+		'Le site et les réglages techniques.',
 		[
 			'content.read',
 			'content.write',
@@ -64,8 +62,6 @@ const ROLES: [slug: string, name: string, description: string, permissions: Perm
 			'settings.manage',
 			'audit.read',
 			'user.read',
-			'mail.use',
-			'mail.admin',
 			'planning.read',
 			'planning.write'
 		]
@@ -84,8 +80,7 @@ const ROLES: [slug: string, name: string, description: string, permissions: Perm
 			'field.use',
 			'field.manage',
 			'planning.read',
-			'planning.write',
-			'mail.use'
+			'planning.write'
 		]
 	],
 	[
@@ -99,8 +94,7 @@ const ROLES: [slug: string, name: string, description: string, permissions: Perm
 			'survey.weight',
 			'card.write',
 			'card.publish',
-			'planning.read',
-			'mail.use'
+			'planning.read'
 		]
 	],
 	[
@@ -119,15 +113,14 @@ const ROLES: [slug: string, name: string, description: string, permissions: Perm
 			'newsletter.manage',
 			'newsletter.send',
 			'planning.read',
-			'planning.write',
-			'mail.use'
+			'planning.write'
 		]
 	],
 	[
 		'responsable-audiovisuel',
 		'Responsable audiovisuel',
 		'Vidéos, podcasts et photos.',
-		['media.read', 'media.write', 'media.publish', 'planning.read', 'planning.write', 'mail.use']
+		['media.read', 'media.write', 'media.publish', 'planning.read', 'planning.write']
 	],
 	[
 		'responsable-anthropologie',
@@ -139,15 +132,14 @@ const ROLES: [slug: string, name: string, description: string, permissions: Perm
 			'media.read',
 			'media.write',
 			'planning.read',
-			'planning.write',
-			'mail.use'
+			'planning.write'
 		]
 	],
 	[
 		'communicant',
 		'Communicant',
 		'Prépare médias et pages, sans les publier.',
-		['media.read', 'media.write', 'content.read', 'content.write', 'planning.read', 'mail.use']
+		['media.read', 'media.write', 'content.read', 'content.write', 'planning.read']
 	],
 	['sondeur-terrain', 'Sondeur terrain', 'Interroge sur le terrain.', FIELD],
 	['benevole', 'Bénévole', 'Participe au terrain et au planning.', ['field.use', 'planning.read']],

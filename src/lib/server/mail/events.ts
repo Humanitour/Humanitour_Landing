@@ -7,15 +7,12 @@ import {
 	statusForEvent,
 	type MailStatusKey
 } from '$lib/shared/mail/status';
-import { publishMailbox } from './live';
 import { isPermanentFailure, type WebhookEvent } from './webhook-event';
 
 /**
  * Evenements de remise : `sent`, `delivered`, `bounced`, `complained`...
  *
- * Un meme identifiant Resend peut designer un message de la messagerie ou un
- * envoi d'infolettre ; les deux sont cherches, et l'etat n'avance que dans le
- * sens permis par `advanceStatus`.
+ * L'etat d'un envoi d'infolettre n'avance que dans le sens permis par `advanceStatus`.
  *
  * Une adresse qui rebondit definitivement ou qui signale l'infolettre comme
  * indesirable en est retiree sur-le-champ. Continuer a lui ecrire degraderait
@@ -27,40 +24,14 @@ import { isPermanentFailure, type WebhookEvent } from './webhook-event';
 /** L'etiquette `kind` posee sur chaque envoi : elle dit d'ou il vient. */
 export const MAIL_KINDS = {
 	campaign: 'campaign',
-	mailbox: 'mailbox',
 	confirmation: 'confirmation',
 	invitation: 'invitation',
 	test: 'test'
 } as const;
 
 export interface DeliveryOutcome {
-	readonly messages: number;
 	readonly deliveries: number;
 	readonly unsubscribed: readonly string[];
-}
-
-async function updateMessages(
-	emailId: string,
-	status: MailStatusKey,
-	detail: string | null
-): Promise<number> {
-	const messages = await prisma.mailMessage.findMany({
-		where: { resendId: emailId, direction: 'OUTBOUND' },
-		select: { id: true, status: true, mailboxId: true }
-	});
-
-	let changed = 0;
-	for (const message of messages) {
-		const next = advanceStatus(message.status, status);
-		if (next === null) continue;
-		await prisma.mailMessage.update({
-			where: { id: message.id },
-			data: { status: next, statusDetail: detail ?? undefined }
-		});
-		changed += 1;
-		publishMailbox(message.mailboxId);
-	}
-	return changed;
 }
 
 async function updateDelivery(emailId: string, status: MailStatusKey): Promise<number> {
@@ -89,8 +60,7 @@ async function updateDelivery(emailId: string, status: MailStatusKey): Promise<n
  * Retire de l'infolettre les adresses d'un envoi qui ne doit plus se repeter.
  *
  * Ne s'applique qu'aux courriels de l'infolettre (campagne, confirmation,
- * essai exclu) : un rebond sur une reponse de la messagerie ne dit rien du
- * consentement de quelqu'un a recevoir l'infolettre.
+ * essai exclu).
  */
 async function unsubscribeIfNeeded(event: WebhookEvent): Promise<string[]> {
 	const kind = event.tags.kind;
@@ -117,11 +87,10 @@ async function unsubscribeIfNeeded(event: WebhookEvent): Promise<string[]> {
 export async function applyDeliveryEvent(event: WebhookEvent): Promise<DeliveryOutcome> {
 	const status = statusForEvent(event.type);
 	if (status === null || event.emailId === null)
-		return { messages: 0, deliveries: 0, unsubscribed: [] };
+		return { deliveries: 0, unsubscribed: [] };
 
-	const messages = await updateMessages(event.emailId, status, event.detail);
 	const deliveries = await updateDelivery(event.emailId, status);
 	const unsubscribed = await unsubscribeIfNeeded(event);
 
-	return { messages, deliveries, unsubscribed };
+	return { deliveries, unsubscribed };
 }

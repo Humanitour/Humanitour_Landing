@@ -37,23 +37,15 @@ export default defineConfig({
 				// Lecture de l'environnement et fabrique du client : rien a tester
 				// sans reproduire l'environnement lui-meme.
 				'src/lib/server/mail/config.ts',
-				// Orchestration de la reception et des evenements de remise : base,
-				// stockage et reseau. Les regles qu'elles appliquent vivent dans
-				// `mail/routing.ts`, `mail/webhook-event.ts` et `shared/mail/status.ts`.
-				'src/lib/server/mail/inbound.ts',
+				// Evenements de remise : base et reseau. Les regles qu'ils appliquent vivent
+				// dans `mail/webhook-event.ts` et `shared/mail/status.ts`.
 				'src/lib/server/mail/events.ts',
 				// Envoi du lien de confirmation : base et reseau. Le texte du courriel
 				// et ses liens vivent dans `newsletter/emails.ts`, couvert a part.
 				'src/lib/server/newsletter/confirmation.ts',
 				// Diffusion d'une campagne : base, reseau et minuterie. La cle des lots
 				// et le texte des courriels vivent dans `batches.ts` et `emails.ts`.
-				'src/lib/server/newsletter/campaign.ts',
-				// Messagerie : controle d'acces, envoi et suppression, tous trois base,
-				// stockage et reseau. Leurs regles vivent dans `shared/mail/*`,
-				// `mail/compose.ts` et `mail/routing.ts`, couverts a part.
-				'src/lib/server/mail/access.ts',
-				'src/lib/server/mail/outbound.ts',
-				'src/lib/server/mail/cleanup.ts'
+				'src/lib/server/newsletter/campaign.ts'
 			],
 			// Les seuils sont justifies dans AGENTS.md section 3.2 : on couvre ce qui
 			// produit des chiffres publies, pas le cablage.

@@ -35,8 +35,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 # Taille maximale d'une requete. `adapter-node` la fixe a 512 Ko par defaut :
-# une image de la mediatheque (8 Mo au plus) ou une piece jointe de la
-# messagerie (25 Mo au plus, `shared/mail/attachments.ts`) serait refusee avant
+# une image de la mediatheque (8 Mo au plus) serait refusee avant
 # meme d'atteindre la route.
 ENV BODY_SIZE_LIMIT=30M
 

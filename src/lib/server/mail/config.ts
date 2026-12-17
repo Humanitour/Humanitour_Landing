@@ -9,7 +9,7 @@ import { createResendClient, type ResendClient } from './resend';
  * Configuration de l'envoi, lue dans l'environnement.
  *
  * Sans `RESEND_TOKEN`, rien ne part et tout le dit : la confirmation
- * d'inscription, la diffusion d'une campagne et l'envoi depuis la messagerie
+ * d'inscription et la diffusion d'une campagne
  * rendent une erreur lisible au lieu d'echouer en silence. Le reste du site
  * fonctionne normalement.
  */
@@ -22,16 +22,6 @@ export function systemSender(): string {
 /** Adresse d'expedition de l'infolettre. */
 export function newsletterSender(): string {
 	return env.NEWSLETTER_FROM?.trim() || `${SITE.name} <infolettre@${SITE.domain}>`;
-}
-
-/**
- * Le domaine dont les adresses peuvent devenir des boites.
- *
- * Resend ne recoit que pour un domaine verifie : creer une boite
- * `contact@autre.fr` produirait une boite ou rien n'arrive jamais.
- */
-export function mailDomain(): string {
-	return (env.MAIL_DOMAIN?.trim() || SITE.domain).toLowerCase();
 }
 
 /** Le secret `whsec_` du webhook, tel que Resend l'affiche a sa creation. */

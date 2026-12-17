@@ -134,25 +134,6 @@ export const PERMISSIONS = {
 	},
 
 	/*
-	 * Messagerie. Aucune de ces permissions ne donne a lire une boite : on lit
-	 * sa boite personnelle et celles dont on est membre, rien d'autre.
-	 * Administrer les boites, c'est les creer et en choisir les membres.
-	 */
-	'mail.use': {
-		group: 'Messagerie',
-		label: 'Utiliser la messagerie',
-		description:
-			'Lire, envoyer et classer le courrier de sa boite personnelle et des boites partagees dont on est membre.'
-	},
-	'mail.admin': {
-		group: 'Messagerie',
-		label: 'Gerer les boites',
-		description:
-			'Creer une boite partagee ou personnelle, choisir ses membres, designer la boite qui recoit le courrier sans destinataire.',
-		sensitive: true
-	},
-
-	/*
 	 * Planning. Le consulter suffit a declarer SES propres presences et
 	 * absences, et a faire avancer les taches qui vous sont confiees : ce sont
 	 * des gestes sur soi. Ecrire, c'est poser des rendez-vous, distribuer des
