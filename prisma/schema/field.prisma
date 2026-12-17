@@ -1,0 +1,70 @@
+// Domaine terrain : les equipes de sondeurs d'une enquete, les zones qu'elles
+// couvrent et ou chacun a dit se trouver aujourd'hui.
+//
+// Rien ici ne touche aux repondants : ces tables ne decrivent que des membres de
+// l'association et des lieux.
+
+model FieldTeam {
+  id       String @id @default(cuid())
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  name     String
+
+  members  FieldTeamMember[]
+  zones    FieldZone[]
+  checkins FieldCheckin[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([surveyId, name])
+}
+
+model FieldTeamMember {
+  teamId String
+  team   FieldTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId String
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Gere les membres et les zones de CETTE equipe seulement.
+  isReferent Boolean @default(false)
+
+  @@id([teamId, userId])
+  @@index([userId])
+}
+
+model FieldZone {
+  id     String    @id @default(cuid())
+  teamId String
+  team   FieldTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  label String
+  note  String?
+  lat   Float
+  lng   Float
+
+  assigneeId String?
+  assignee   User?     @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  doneAt     DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([teamId])
+}
+
+/// Un seul pointage par personne et par equipe, ecrase au suivant : aucun
+/// historique de deplacements n'est conserve. Les pointages de la veille sont
+/// supprimes a la premiere consultation du jour.
+model FieldCheckin {
+  teamId String
+  team   FieldTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId String
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lat      Float
+  lng      Float
+  activity String
+  at       DateTime @default(now())
+
+  @@id([teamId, userId])
+  @@index([at])
+}

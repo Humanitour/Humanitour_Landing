@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { Callout } from '@kotbo/ui';
+	import { closeAfter } from '$components/admin/enhance';
 	import CounterStrip from '$components/admin/CounterStrip.svelte';
+	import Dialog from '$components/admin/Dialog.svelte';
 	import FilterBar from '$components/admin/FilterBar.svelte';
 	import Flash from '$components/admin/Flash.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
@@ -15,6 +18,30 @@
 
 	const previous = $derived(data.page > 1 ? data.page - 1 : null);
 	const next = $derived(data.page < data.pages ? data.page + 1 : null);
+
+	let selected: string[] = $state([]);
+	let confirming = $state(false);
+	// Sans JavaScript, rien ne reactiverait des boutons desactives au rendu serveur.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
+
+	// Changer de page ou de recherche vide la selection : on n'agit pas sur une
+	// adresse qu'on ne voit plus.
+	$effect.pre(() => {
+		void data.subscribers;
+		selected = [];
+	});
+
+	const allSelected = $derived(
+		data.subscribers.length > 0 && selected.length === data.subscribers.length
+	);
+	const none = $derived(hydrated && selected.length === 0);
+
+	function toggleAll() {
+		selected = allSelected ? [] : data.subscribers.map((subscriber) => subscriber.id);
+	}
 
 	/**
 	 * L'adresse d'une page de la liste, recherche conservee.
@@ -49,9 +76,8 @@
 
 {#if !data.mailConfigured}
 	<Callout variant="warning" title="L'envoi n'est pas configuré" class="mb-5">
-		<code class="font-mono text-xs">RESEND_TOKEN</code> manque dans l'environnement du serveur. Les
-		inscriptions sont enregistrées, mais aucun lien de confirmation ne part tant que la clé n'est pas
-		renseignée.
+		<code class="font-mono text-xs">RESEND_TOKEN</code> manque dans l'environnement du serveur. Les inscriptions
+		sont enregistrées, mais aucun lien de confirmation ne part tant que la clé n'est pas renseignée.
 	</Callout>
 {/if}
 
@@ -83,6 +109,57 @@
 	</p>
 {/if}
 
+{#if data.manageable && data.subscribers.length > 0}
+	<form
+		id="bulk"
+		method="POST"
+		action="?/bulkResend"
+		use:enhance
+		class="mb-3 flex flex-wrap items-center gap-2"
+	>
+		{#if hydrated}
+			<label class="flex min-h-11 items-center gap-3 px-3 text-sm">
+				<input
+					type="checkbox"
+					checked={allSelected}
+					indeterminate={selected.length > 0 && !allSelected}
+					onchange={toggleAll}
+					class="accent-ink size-4"
+				/>
+				<span>
+					{selected.length > 0
+						? `${selected.length} sélectionnée${selected.length > 1 ? 's' : ''}`
+						: 'Tout sélectionner sur cette page'}
+				</span>
+			</label>
+		{/if}
+		{#if data.mailConfigured}
+			<button type="submit" disabled={none} class="btn btn-ghost btn-sm min-h-11">
+				Renvoyer le lien
+			</button>
+		{/if}
+		<button
+			type="submit"
+			formmethod="GET"
+			formaction="/admin/infolettre/abonnes.csv"
+			disabled={none}
+			class="btn btn-ghost btn-sm min-h-11"
+		>
+			Exporter la sélection
+		</button>
+		{#if hydrated}
+			<button
+				type="button"
+				onclick={() => (confirming = true)}
+				disabled={none}
+				class="btn btn-danger btn-sm min-h-11"
+			>
+				Désabonner
+			</button>
+		{/if}
+	</form>
+{/if}
+
 <Table
 	empty={data.subscribers.length === 0}
 	emptyTitle={data.search === '' ? 'Personne pour le moment' : 'Aucune adresse ne correspond'}
@@ -92,6 +169,9 @@
 	minWidth="44rem"
 >
 	{#snippet head()}
+		{#if data.manageable}
+			<th scope="col"><span class="sr-only">Sélection</span></th>
+		{/if}
 		<th scope="col">Adresse</th>
 		<th scope="col">Inscription</th>
 		<th scope="col">État</th>
@@ -103,6 +183,21 @@
 	{#snippet body()}
 		{#each data.subscribers as subscriber (subscriber.id)}
 			<tr>
+				{#if data.manageable}
+					<td class="w-px">
+						<label class="flex size-11 items-center justify-center">
+							<span class="sr-only">Sélectionner {subscriber.email}</span>
+							<input
+								type="checkbox"
+								form="bulk"
+								name="ids"
+								value={subscriber.id}
+								bind:group={selected}
+								class="accent-ink size-4"
+							/>
+						</label>
+					</td>
+				{/if}
 				<td class="break-all">{subscriber.email}</td>
 				<td class="text-muted">{formatDate(subscriber.createdAt)}</td>
 				<td>
@@ -136,7 +231,10 @@
 </Table>
 
 {#if data.pages > 1}
-	<nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Pages de la liste">
+	<nav
+		class="mt-5 flex flex-wrap items-center justify-between gap-3"
+		aria-label="Pages de la liste"
+	>
 		{#if previous}
 			<a href={pageHref(previous)} class="btn btn-tonal">Page précédente</a>
 		{:else}
@@ -153,6 +251,28 @@
 	</nav>
 {/if}
 
+<Dialog open={confirming} title="Désabonner la sélection ?" onClose={() => (confirming = false)}>
+	<p>
+		{selected.length} adresse{selected.length > 1 ? 's seront effacées' : ' sera effacée'} de la liste.
+		Rien ne se récupère ensuite.
+	</p>
+	{#snippet footer()}
+		<button type="button" onclick={() => (confirming = false)} class="btn btn-ghost min-h-11">
+			Annuler
+		</button>
+		<form
+			method="POST"
+			action="?/bulkUnsubscribe"
+			use:enhance={closeAfter(() => (confirming = false))}
+		>
+			{#each selected as id (id)}
+				<input type="hidden" name="ids" value={id} />
+			{/each}
+			<button type="submit" class="btn btn-danger min-h-11">Désabonner</button>
+		</form>
+	{/snippet}
+</Dialog>
+
 <div class="mt-6 flex flex-col gap-6">
 	{#if data.manageable}
 		<details class="section-card px-5 py-3" open={data.total === 0}>
@@ -168,8 +288,7 @@
 						required
 						placeholder="alice@exemple.fr, bob@exemple.fr"
 						aria-describedby="import-aide"
-						class="input"
-					></textarea>
+						class="input"></textarea>
 				</label>
 				<p id="import-aide" class="field-hint mt-0!">
 					Collez une colonne copiée depuis un tableur, ou une liste tapée à la main : une adresse
@@ -186,8 +305,7 @@
 		<div class="flex max-w-3xl flex-col gap-2 text-sm">
 			<p>
 				Une adresse saisie sur le site ou dans un sondage reçoit un lien de confirmation ; sans clic
-				dans les 30 jours, elle est effacée. Seules les adresses confirmées reçoivent les
-				campagnes.
+				dans les 30 jours, elle est effacée. Seules les adresses confirmées reçoivent les campagnes.
 			</p>
 			<p class="text-muted">
 				La base retient l'adresse, la date, et l'empreinte tronquée de l'adresse IP quand elle

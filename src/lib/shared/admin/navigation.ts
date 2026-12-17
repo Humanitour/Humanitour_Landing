@@ -43,6 +43,12 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 				permission: 'content.read'
 			},
 			{
+				href: '/admin/bandeaux',
+				label: 'Bandeaux',
+				description: 'Les annonces du site : texte, emplacement et pages.',
+				permission: 'content.publish'
+			},
+			{
 				href: '/admin/medias',
 				label: 'Médiathèque',
 				description: 'Articles, vidéos, podcasts et reprises de presse.',
@@ -91,6 +97,12 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 				label: 'Sondages',
 				description: 'Questionnaires, collecte et publication des résultats.',
 				permission: 'survey.read'
+			},
+			{
+				href: '/admin/terrain',
+				label: 'Terrain',
+				description: 'Équipes de sondeurs, zones à couvrir et positions du jour.',
+				permission: 'field.use'
 			}
 		]
 	},
