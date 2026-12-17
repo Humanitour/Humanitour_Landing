@@ -1,5 +1,5 @@
 import { safeHref } from './content/richtext';
-import { SURVEY_NOTICE } from './site';
+import { NAV, SURVEY_NOTICE } from './site';
 
 /** Bandeaux d'annonce du site public, regles au back-office. */
 
@@ -12,6 +12,20 @@ export const BANNER_PLACEMENTS = {
 export type BannerPlacement = keyof typeof BANNER_PLACEMENTS;
 
 export const BANNER_TEXT_MAX = 400;
+
+/** Les pages proposees au choix : le menu du site, puis celles qui n'y sont pas. */
+export const BANNER_PAGES: readonly { href: string; label: string }[] = [
+	...NAV,
+	{ href: '/medias', label: 'Médias' },
+	{ href: '/galerie', label: 'Galerie' },
+	{ href: '/le-tour', label: 'Le tour' },
+	{ href: '/repondre', label: 'Répondre' },
+	{ href: '/infolettre', label: 'Infolettre' }
+];
+
+export function pageLabel(path: string): string {
+	return BANNER_PAGES.find((page) => page.href === path)?.label ?? path;
+}
 
 export interface Banner {
 	readonly id: string;

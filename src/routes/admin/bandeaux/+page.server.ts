@@ -56,6 +56,22 @@ export const actions: Actions = {
 		return { message: id ? 'Bandeau enregistré.' : 'Bandeau créé.' };
 	},
 
+	toggle: async ({ request, locals }) => {
+		const user = requirePermission(locals.user, 'content.publish');
+		const id = readText(await request.formData(), 'id');
+
+		const banners = await readBanners();
+		const index = banners.findIndex((banner) => banner.id === id);
+		const banner = banners[index];
+		if (!banner) return fail(404, { message: 'Bandeau introuvable.' });
+
+		banners[index] = { ...banner, active: !banner.active };
+		await writeBanners(banners, user.id);
+		await audit(user.id, 'banner.update', id);
+
+		return { message: banner.active ? 'Bandeau masqué.' : 'Bandeau affiché.' };
+	},
+
 	delete: async ({ request, locals }) => {
 		const user = requirePermission(locals.user, 'content.publish');
 		const id = readText(await request.formData(), 'id');

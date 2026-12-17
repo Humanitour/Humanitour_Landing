@@ -1,24 +1,25 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import BannerForm from '$components/admin/BannerForm.svelte';
+	import Dialog from '$components/admin/Dialog.svelte';
+	import { closeAfter } from '$components/admin/enhance';
 	import Flash from '$components/admin/Flash.svelte';
 	import PageHeader from '$components/admin/PageHeader.svelte';
 	import Panel from '$components/admin/Panel.svelte';
-	import type { Banner } from '$lib/shared/banners';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { pageLabel, type Banner } from '$lib/shared/banners';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
+	/** `null` : la liste ; `new` : creation ; sinon l'identifiant modifie. */
+	let editing = $state<string | null>(null);
+	let removing = $state<Banner | null>(null);
+
+	const edited = $derived(data.banners.find((banner) => banner.id === editing));
 	const placementLabel = (value: string) =>
 		data.placements.find((entry) => entry.value === value)?.label;
-
-	// Un refus garde la saisie ; seul un nouveau bandeau cree vide le formulaire.
-	const keepValues =
-		(reset: boolean): SubmitFunction =>
-		() =>
-		async ({ result, update }) => {
-			await update({ reset: reset && result.type === 'success' });
-		};
+	const pagesLabel = (paths: readonly string[]) =>
+		paths.length ? paths.map(pageLabel).join(', ') : 'Tout le site';
 </script>
 
 <svelte:head><title>Bandeaux, back-office</title></svelte:head>
@@ -30,86 +31,84 @@
 
 <Flash message={form?.message} />
 
-{#snippet fields(banner: Banner | null)}
-	<form
-		method="POST"
-		action="?/save"
-		use:enhance={keepValues(!banner)}
-		class="grid gap-4 sm:grid-cols-2"
-	>
-		<input type="hidden" name="id" value={banner?.id ?? ''} />
-		<label class="field sm:col-span-2">
-			<span class="field-label">Texte</span>
-			<textarea name="text" required maxlength={data.textMax} rows="3" class="input"
-				>{banner?.text ?? ''}</textarea
-			>
-		</label>
-		<label class="field">
-			<span class="field-label">Intitulé du lien (facultatif)</span>
-			<input name="linkLabel" value={banner?.linkLabel ?? ''} class="input" />
-		</label>
-		<label class="field">
-			<span class="field-label">Adresse du lien</span>
-			<input name="linkHref" value={banner?.linkHref ?? ''} placeholder="/page" class="input" />
-		</label>
-		<label class="field">
-			<span class="field-label">Emplacement</span>
-			<select name="placement" class="input">
-				{#each data.placements as placement (placement.value)}
-					<option value={placement.value} selected={placement.value === banner?.placement}>
-						{placement.label}
-					</option>
-				{/each}
-			</select>
-		</label>
-		<label class="field">
-			<span class="field-label">Pages (vide : tout le site)</span>
-			<input
-				name="paths"
-				value={banner?.paths.join(', ') ?? ''}
-				placeholder="/, /donnees"
-				class="input"
+{#if editing}
+	<Panel title={editing === 'new' ? 'Nouveau bandeau' : 'Modifier le bandeau'}>
+		{#key editing}
+			<BannerForm
+				banner={edited}
+				placements={data.placements}
+				textMax={data.textMax}
+				onDone={() => (editing = null)}
 			/>
-		</label>
-		<p class="text-muted text-sm sm:col-span-2">
-			« / » vise l’accueil seul, « /donnees » couvre aussi ses sous-pages. L’encart en bas à droite
-			est toujours fermable, pour ne jamais masquer la page.
+		{/key}
+	</Panel>
+{:else}
+	<div class="mb-4 flex justify-end">
+		<button type="button" class="btn btn-primary" onclick={() => (editing = 'new')}>
+			Nouveau bandeau
+		</button>
+	</div>
+
+	<Panel>
+		<ul class="divide-ink/10 -my-3 divide-y">
+			{#each data.banners as banner (banner.id)}
+				<li class="flex flex-col gap-3 py-4 lg:flex-row lg:items-center">
+					<div class="min-w-0 flex-1">
+						<p class={['line-clamp-2 font-medium', !banner.active && 'text-muted']}>
+							{banner.text}
+						</p>
+						<p class="text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+							<span class="badge {banner.active ? 'badge-success' : 'badge-neutral'}">
+								{banner.active ? 'Affiché' : 'Masqué'}
+							</span>
+							<span>{placementLabel(banner.placement)}</span>
+							<span>{pagesLabel(banner.paths)}</span>
+							<span>{banner.closable ? 'Fermable' : 'Toujours visible'}</span>
+						</p>
+					</div>
+					<div class="flex flex-wrap gap-2">
+						<button
+							type="button"
+							class="btn btn-ghost btn-sm"
+							onclick={() => (editing = banner.id)}
+						>
+							Modifier
+						</button>
+						<form method="POST" action="?/toggle" use:enhance>
+							<input type="hidden" name="id" value={banner.id} />
+							<button type="submit" class="btn btn-ghost btn-sm">
+								{banner.active ? 'Masquer' : 'Afficher'}
+							</button>
+						</form>
+						<button type="button" class="btn btn-ghost btn-sm" onclick={() => (removing = banner)}>
+							Supprimer
+						</button>
+					</div>
+				</li>
+			{:else}
+				<li class="text-muted py-4">
+					Aucun bandeau : rien ne s’affiche sur le site. Créez-en un avec « Nouveau bandeau ».
+				</li>
+			{/each}
+		</ul>
+	</Panel>
+{/if}
+
+<Dialog open={removing !== null} title="Supprimer ce bandeau ?" onClose={() => (removing = null)}>
+	{#if removing}
+		<p class="mb-4">« {removing.text} »</p>
+		<p class="text-muted mb-4 text-sm">
+			La suppression est définitive. Pour le retirer un temps, masquez-le.
 		</p>
-		<div class="flex flex-wrap items-center gap-x-6 gap-y-2 sm:col-span-2">
-			<label class="flex min-h-11 items-center gap-2">
-				<input type="checkbox" name="closable" checked={banner?.closable ?? true} />
-				Le visiteur peut le fermer
-			</label>
-			<label class="flex min-h-11 items-center gap-2">
-				<input type="checkbox" name="active" checked={banner?.active ?? true} />
-				Affiché sur le site
-			</label>
-			<button type="submit" class="btn btn-primary ml-auto">
-				{banner ? 'Enregistrer' : 'Créer le bandeau'}
-			</button>
-		</div>
-	</form>
-{/snippet}
-
-<div class="flex flex-col gap-6">
-	{#each data.banners as banner (banner.id)}
-		<Panel
-			title={banner.active ? placementLabel(banner.placement) : 'Masqué'}
-			description={banner.paths.length ? banner.paths.join(', ') : 'Tout le site'}
+		<form
+			method="POST"
+			action="?/delete"
+			use:enhance={closeAfter(() => (removing = null))}
+			class="flex justify-end gap-3"
 		>
-			{@render fields(banner)}
-
-			<details class="mt-3">
-				<summary class="btn btn-ghost btn-sm list-none">Supprimer</summary>
-				<form method="POST" action="?/delete" use:enhance class="mt-2">
-					<input type="hidden" name="id" value={banner.id} />
-					<button type="submit" class="btn btn-danger btn-sm">Confirmer la suppression</button>
-				</form>
-			</details>
-		</Panel>
-	{:else}
-		<p class="text-muted">Aucun bandeau : rien ne s’affiche sur le site.</p>
-	{/each}
-
-	<Panel title="Nouveau bandeau">{@render fields(null)}</Panel>
-</div>
+			<input type="hidden" name="id" value={removing.id} />
+			<button type="button" class="btn btn-ghost" onclick={() => (removing = null)}>Annuler</button>
+			<button type="submit" class="btn btn-danger">Supprimer</button>
+		</form>
+	{/if}
+</Dialog>
