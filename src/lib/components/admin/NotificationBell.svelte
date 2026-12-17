@@ -66,7 +66,7 @@
 
 	{#if unread > 0}
 		<!-- Le nombre est ecrit, pas seulement signale par une pastille de couleur. -->
-		<span class="bg-coral text-ink rounded-pill px-2 py-0.5 text-xs font-bold tabular">
+		<span class="bg-coral rounded-pill text-black px-2 py-0.5 text-xs font-bold tabular">
 			{unread > 99 ? '99+' : unread}
 		</span>
 		<span class="sr-only">non lue{unread > 1 ? 's' : ''}</span>

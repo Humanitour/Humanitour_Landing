@@ -158,7 +158,7 @@
 	bind:this={host}
 	role="img"
 	aria-label={label}
-	class="w-full"
+	class="echart-host w-full"
 	style:height="{height}px"
 	style:min-height="{height}px"
 >

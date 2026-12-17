@@ -256,7 +256,7 @@
 									remoteImages: remoteImages[message.id] ?? false
 								})}
 								onload={(event) => fitFrame(event.currentTarget as HTMLIFrameElement)}
-								class="block h-64 w-full border-0"
+								class="block h-64 w-full border-0 bg-white"
 							></iframe>
 						{:else}
 							<p class="text-sm leading-relaxed break-words whitespace-pre-wrap">

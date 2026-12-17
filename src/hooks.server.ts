@@ -3,6 +3,7 @@ import { SESSION_COOKIE, validateSession } from '$lib/server/auth/session';
 import { isForbiddenCrossSiteForm } from '$lib/server/csrf';
 import { startSyncSchedule } from '$lib/server/openforms/schedule';
 import { cachedRules } from '$lib/server/redirects';
+import { parseTheme, THEME_COOKIE } from '$lib/shared/admin/theme';
 import { isReserved, REDIRECT_KINDS, trimSlash } from '$lib/shared/redirects';
 
 /*
@@ -49,7 +50,16 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	event.locals.user = await resolveUser(event.cookies.get(SESSION_COOKIE));
 
-	const response = await resolve(event);
+	// Pose avant le premier rendu, sinon un ecran sombre clignote en clair.
+	const response = await resolve(event, {
+		transformPageChunk: pathname.startsWith('/admin')
+			? ({ html }) =>
+					html.replace(
+						'data-theme="light"',
+						`data-theme="${parseTheme(event.cookies.get(THEME_COOKIE))}"`
+					)
+			: undefined
+	});
 
 	// En-tetes de securite. Pas de CSP ici : elle est definie dans la
 	// configuration du serveur, ou elle peut evoluer sans redeploiement.
