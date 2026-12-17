@@ -83,5 +83,6 @@ describe('renderWeightingNotePdf', () => {
 		);
 		const long = await renderWeightingNotePdf(composeWeightingNote(INPUT));
 		expect(pageCount(long)).toBeGreaterThan(pageCount(short));
-	});
+		// Deux PDF complets sous instrumentation de couverture depassent les 5 s par defaut.
+	}, 30_000);
 });

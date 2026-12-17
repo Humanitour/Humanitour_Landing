@@ -1,0 +1,42 @@
+name: Quality Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouveau push annule la CI encore en cours sur la meme branche ou PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, tests & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run db:generate
+      - run: bun run lint
+      # `!cancelled()` : voir tous les rapports d'un coup, meme apres un echec.
+      - run: bun run typecheck
+        if: ${{ !cancelled() }}
+      - run: bun run test:coverage
+        if: ${{ !cancelled() }}
+      - run: bun run build
+        if: ${{ !cancelled() }}
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build .
