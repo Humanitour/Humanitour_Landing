@@ -28,8 +28,6 @@
 	--color-coral-ink: light-dark(#c1201f, #ff8a80);
 	--color-coral-wash: light-dark(#ffe4e0, #4a201d);
 	--color-danger: light-dark(#c1201f, #ff8a80);
-	--color-success: light-dark(#15703a, #6fd08c);
-	--color-warning: light-dark(#9a5b06, #e8b04b);
 }
 
 ::selection {
@@ -75,9 +73,9 @@
 	--secondary-color: var(--color-coral-ink);
 	--tertiary-color: var(--color-coral-ink);
 
-	--success-color: var(--color-success);
-	--on-success-container-color: var(--color-success);
-	--warning-color: var(--color-warning);
+	--success-color: light-dark(#15703a, #6fd08c);
+	--on-success-container-color: var(--success-color);
+	--warning-color: light-dark(#9a5b06, #e8b04b);
 	--on-warning-container-color: light-dark(#7a4704, #f2c675);
 	--error-color: var(--color-danger);
 	--on-error-color: light-dark(#ffffff, #2b0b09);
