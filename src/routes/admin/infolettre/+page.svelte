@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { deserialize, enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import { Callout } from '@kotbo/ui';
 	import { closeAfter } from '$components/admin/enhance';
 	import CounterStrip from '$components/admin/CounterStrip.svelte';
@@ -38,6 +39,59 @@
 		data.subscribers.length > 0 && selected.length === data.subscribers.length
 	);
 	const none = $derived(hydrated && selected.length === 0);
+
+	// Suivi du renvoi groupé : une requête par adresse, pour compter en direct.
+	let sending: {
+		total: number;
+		done: number;
+		sent: number;
+		running: boolean;
+		error: string;
+	} | null = $state(null);
+
+	/** Renvoie 1 si le lien est parti, 0 si l'adresse est ignorée ; lève le message sinon. */
+	async function resendOne(id: string): Promise<number> {
+		const body = new FormData();
+		body.set('ids', id);
+		const response = await fetch('?/bulkResend', {
+			method: 'POST',
+			headers: { 'x-sveltekit-action': 'true' },
+			body
+		}).catch(() => {
+			throw new Error('La connexion a été coupée.');
+		});
+		const result = deserialize(await response.text());
+		if (result.type === 'success') return Number(result.data?.sent);
+		throw new Error(
+			result.type === 'failure' ? String(result.data?.message) : 'Le serveur a refusé la demande.'
+		);
+	}
+
+	async function resendSelection(event: SubmitEvent) {
+		// Les autres boutons du formulaire (export) gardent leur envoi natif.
+		if ((event.submitter as HTMLButtonElement | null)?.value !== 'resend') return;
+		event.preventDefault();
+		if (sending?.running) return;
+
+		const ids = [...selected];
+		sending = { total: ids.length, done: 0, sent: 0, running: true, error: '' };
+
+		for (const id of ids) {
+			try {
+				const sent = await resendOne(id);
+				sending.sent += sent;
+				sending.done += 1;
+				// shortcut: cadence fixe sous la limite de débit de Resend, pas de reprise sur 429.
+				if (sent > 0 && sending.done < ids.length) await new Promise((r) => setTimeout(r, 500));
+			} catch (error) {
+				sending.error = error instanceof Error ? error.message : String(error);
+				break;
+			}
+		}
+
+		sending.running = false;
+		await invalidateAll();
+	}
 
 	function toggleAll() {
 		selected = allSelected ? [] : data.subscribers.map((subscriber) => subscriber.id);
@@ -114,7 +168,7 @@
 		id="bulk"
 		method="POST"
 		action="?/bulkResend"
-		use:enhance
+		onsubmit={resendSelection}
 		class="mb-3 flex flex-wrap items-center gap-2"
 	>
 		{#if hydrated}
@@ -134,8 +188,13 @@
 			</label>
 		{/if}
 		{#if data.mailConfigured}
-			<button type="submit" disabled={none} class="btn btn-ghost btn-sm min-h-11">
-				Renvoyer le lien
+			<button
+				type="submit"
+				value="resend"
+				disabled={none || sending?.running}
+				class="btn btn-ghost btn-sm min-h-11"
+			>
+				{sending?.running ? 'Envoi en cours…' : 'Renvoyer le lien'}
 			</button>
 		{/if}
 		<button
@@ -158,6 +217,41 @@
 			</button>
 		{/if}
 	</form>
+{/if}
+
+{#if sending}
+	{@const skipped = sending.done - sending.sent}
+	<section class="section-card mb-3 px-5 py-4" aria-label="Renvoi des liens de confirmation">
+		<div
+			class="bg-cream border-ink/15 h-3 overflow-hidden rounded-full border"
+			role="progressbar"
+			aria-valuemin={0}
+			aria-valuemax={sending.total}
+			aria-valuenow={sending.done}
+			aria-label="Adresses traitées"
+		>
+			<div class="bg-ink h-full" style="width: {(sending.done / sending.total) * 100}%"></div>
+		</div>
+		<p class="mt-2 text-sm" role="status">
+			{sending.sent} lien{sending.sent > 1 ? 's' : ''} envoyé{sending.sent > 1 ? 's' : ''},
+			{sending.done} sur {sending.total} adresse{sending.total > 1 ? 's' : ''} traitée{sending.done >
+			1
+				? 's'
+				: ''}.
+			{#if skipped > 0}
+				{skipped} ignorée{skipped > 1 ? 's' : ''} : déjà confirmée{skipped > 1 ? 's' : ''} ou relancée{skipped >
+				1
+					? 's'
+					: ''} récemment.
+			{/if}
+			{#if sending.running}
+				Gardez cette page ouverte jusqu'à la fin.
+			{/if}
+		</p>
+		{#if sending.error}
+			<p class="text-danger mt-2 text-sm" role="alert">Envoi interrompu : {sending.error}</p>
+		{/if}
+	</section>
 {/if}
 
 <Table

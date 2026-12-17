@@ -282,6 +282,7 @@ export const actions: Actions = {
 
 		if (failure !== '') {
 			return fail(502, {
+				sent: sent.length,
 				message: `${sent.length} lien(s) envoyé(s), puis envoi interrompu : ${failure}`
 			});
 		}
@@ -289,6 +290,9 @@ export const actions: Actions = {
 		const skipped = ids.length - sent.length;
 		const note =
 			skipped > 0 ? ` ${skipped} ignorée(s) : déjà confirmée(s) ou relancée(s) récemment.` : '';
-		return { message: `${sent.length} lien(s) de confirmation envoyé(s).${note}` };
+		return {
+			sent: sent.length,
+			message: `${sent.length} lien(s) de confirmation envoyé(s).${note}`
+		};
 	}
 };
