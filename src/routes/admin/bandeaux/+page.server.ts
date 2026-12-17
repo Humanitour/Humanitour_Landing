@@ -3,7 +3,12 @@ import { recordAudit } from '$lib/server/audit';
 import { readBanners, writeBanners } from '$lib/server/banners';
 import { readCheckbox, readText } from '$lib/server/forms';
 import { requirePermission } from '$lib/server/rbac/guard';
-import { BANNER_PLACEMENTS, BANNER_TEXT_MAX, buildBanner } from '$lib/shared/banners';
+import {
+	BANNER_COLORS,
+	BANNER_PLACEMENTS,
+	BANNER_TEXT_MAX,
+	buildBanner
+} from '$lib/shared/banners';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -12,6 +17,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		banners: await readBanners(),
 		placements: Object.entries(BANNER_PLACEMENTS).map(([value, label]) => ({ value, label })),
+		colors: Object.entries(BANNER_COLORS).map(([value, { label }]) => ({ value, label })),
 		textMax: BANNER_TEXT_MAX
 	};
 };
@@ -42,8 +48,10 @@ export const actions: Actions = {
 			linkLabel: readText(form, 'linkLabel'),
 			linkHref: readText(form, 'linkHref'),
 			placement: readText(form, 'placement'),
+			color: readText(form, 'color'),
 			paths: readText(form, 'paths'),
 			closable: readCheckbox(form, 'closable'),
+			maxViews: readText(form, 'maxViews'),
 			active: readCheckbox(form, 'active')
 		});
 		if (!result.ok) return fail(400, { message: result.reason });

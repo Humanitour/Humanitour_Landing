@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import Footer from '$components/Footer.svelte';
 	import Header from '$components/Header.svelte';
@@ -12,21 +12,48 @@
 	// La fermeture reste dans le navigateur du visiteur, sans cookie.
 	const STORE = 'dismissed-banners';
 	let dismissed = $state<string[]>([]);
+	/** Pages vues par annonce, pour celles qui sont limitees. */
+	const SEEN = 'seen-banners';
+	let seen = $state<Record<string, number>>({});
 	let mounted = $state(false);
 
 	onMount(() => {
 		try {
 			const stored: unknown = JSON.parse(localStorage.getItem(STORE) ?? '[]');
 			if (Array.isArray(stored)) dismissed = stored;
+			seen = { ...JSON.parse(localStorage.getItem(SEEN) ?? '{}') };
 		} catch {
 			// Stockage refuse ou illisible : les annonces se montrent.
 		}
 		mounted = true;
 	});
 
+	const pathname = $derived(page.url.pathname);
+
+	// Une page vue de plus a chaque changement de chemin, apres lecture du stockage.
+	$effect(() => {
+		const path = pathname;
+		if (!mounted) return;
+		untrack(() => {
+			const limited = bannersFor(data.banners, path).filter((banner) => banner.maxViews);
+			if (limited.length === 0) return;
+			for (const banner of limited) {
+				const key = dismissKey(banner);
+				seen[key] = (seen[key] ?? 0) + 1;
+			}
+			try {
+				localStorage.setItem(SEEN, JSON.stringify(seen));
+			} catch {
+				// Le compte ne vaudra que pour cette visite.
+			}
+		});
+	});
+
 	const shown = $derived(
-		bannersFor(data.banners, page.url.pathname).filter(
-			(banner) => !(banner.closable && dismissed.includes(dismissKey(banner)))
+		bannersFor(data.banners, pathname).filter(
+			(banner) =>
+				!(banner.closable && dismissed.includes(dismissKey(banner))) &&
+				!(banner.maxViews && (seen[dismissKey(banner)] ?? 0) > banner.maxViews)
 		)
 	);
 	const at = (placement: Banner['placement']) =>

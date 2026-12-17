@@ -1,4 +1,9 @@
-import { DEFAULT_BANNERS, isBannerPlacement, type Banner } from '$lib/shared/banners';
+import {
+	DEFAULT_BANNERS,
+	isBannerColor,
+	isBannerPlacement,
+	type Banner
+} from '$lib/shared/banners';
 import { prisma } from './db';
 
 /* shortcut: une ligne JSON dans `AppSetting`, deux editions simultanees s'ecrasent. */
@@ -10,14 +15,23 @@ export async function readBanners(): Promise<Banner[]> {
 	const value: unknown = row.value;
 	if (!Array.isArray(value)) return [];
 
-	return value.filter(
-		(banner): banner is Banner =>
-			typeof banner?.id === 'string' &&
-			typeof banner.text === 'string' &&
-			typeof banner.linkLabel === 'string' &&
-			typeof banner.linkHref === 'string' &&
-			Array.isArray(banner.paths) &&
-			isBannerPlacement(banner.placement)
+	return (
+		value
+			.filter(
+				(banner): banner is Banner =>
+					typeof banner?.id === 'string' &&
+					typeof banner.text === 'string' &&
+					typeof banner.linkLabel === 'string' &&
+					typeof banner.linkHref === 'string' &&
+					Array.isArray(banner.paths) &&
+					isBannerPlacement(banner.placement)
+			)
+			// Une ligne enregistree avant le choix des couleurs prend la plus discrete.
+			.map((banner) => ({
+				...banner,
+				color: isBannerColor(banner.color) ? banner.color : 'cream',
+				maxViews: Number(banner.maxViews) || 0
+			}))
 	);
 }
 

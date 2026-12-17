@@ -6,8 +6,10 @@ const input: BannerInput = {
 	linkLabel: '',
 	linkHref: '',
 	placement: 'top',
+	color: 'ink',
 	paths: '',
 	closable: false,
+	maxViews: '',
 	active: true
 };
 
@@ -29,6 +31,9 @@ describe('buildBanner', () => {
 		{ text: ' ' },
 		{ text: 'x'.repeat(401) },
 		{ placement: 'milieu' },
+		{ color: 'vert' },
+		{ maxViews: '-1' },
+		{ maxViews: '2.5' },
 		{ linkLabel: 'Lire' },
 		{ linkLabel: 'Lire', linkHref: 'javascript:alert(1)' },
 		{ paths: 'donnees' }

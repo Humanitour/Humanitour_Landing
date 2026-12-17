@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { ToggleSwitch } from '@kotbo/ui';
 	import BannerForm from '$components/admin/BannerForm.svelte';
 	import Dialog from '$components/admin/Dialog.svelte';
 	import { closeAfter } from '$components/admin/enhance';
@@ -16,6 +17,7 @@
 	let removing = $state<Banner | null>(null);
 
 	const edited = $derived(data.banners.find((banner) => banner.id === editing));
+	const online = $derived(data.banners.filter((banner) => banner.active).length);
 	const placementLabel = (value: string) =>
 		data.placements.find((entry) => entry.value === value)?.label;
 	const pagesLabel = (paths: readonly string[]) =>
@@ -37,6 +39,7 @@
 			<BannerForm
 				banner={edited}
 				placements={data.placements}
+				colors={data.colors}
 				textMax={data.textMax}
 				onDone={() => (editing = null)}
 			/>
@@ -49,20 +52,46 @@
 		</button>
 	</div>
 
+	<p class="text-muted mb-3 text-sm" role="status">
+		{online} affiché{online > 1 ? 's' : ''} sur le site, {data.banners.length - online} masqué{data
+			.banners.length -
+			online >
+		1
+			? 's'
+			: ''}.
+	</p>
+
 	<Panel>
 		<ul class="divide-ink/10 -my-3 divide-y">
 			{#each data.banners as banner (banner.id)}
 				<li class="flex flex-col gap-3 py-4 lg:flex-row lg:items-center">
-					<div class="min-w-0 flex-1">
-						<p class={['line-clamp-2 font-medium', !banner.active && 'text-muted']}>
-							{banner.text}
-						</p>
+					<form
+						id="toggle-{banner.id}"
+						method="POST"
+						action="?/toggle"
+						use:enhance
+						class="flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold lg:w-32"
+					>
+						<input type="hidden" name="id" value={banner.id} />
+						<ToggleSwitch
+							checked={banner.active}
+							ariaLabel="Afficher sur le site : {banner.text}"
+							activeClass="bg-success!"
+							onToggle={() =>
+								(document.getElementById(`toggle-${banner.id}`) as HTMLFormElement).requestSubmit()}
+						/>
+						<span class={banner.active ? 'text-success' : 'text-muted'}>
+							{banner.active ? 'Affiché' : 'Masqué'}
+						</span>
+					</form>
+					<div class={['min-w-0 flex-1', !banner.active && 'opacity-60']}>
+						<p class="line-clamp-2 font-medium">{banner.text}</p>
 						<p class="text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-							<span class="badge {banner.active ? 'badge-success' : 'badge-neutral'}">
-								{banner.active ? 'Affiché' : 'Masqué'}
-							</span>
 							<span>{placementLabel(banner.placement)}</span>
 							<span>{pagesLabel(banner.paths)}</span>
+							{#if banner.maxViews}
+								<span>{banner.maxViews} pages vues au plus</span>
+							{/if}
 							<span>{banner.closable ? 'Fermable' : 'Toujours visible'}</span>
 						</p>
 					</div>
@@ -74,12 +103,6 @@
 						>
 							Modifier
 						</button>
-						<form method="POST" action="?/toggle" use:enhance>
-							<input type="hidden" name="id" value={banner.id} />
-							<button type="submit" class="btn btn-ghost btn-sm">
-								{banner.active ? 'Masquer' : 'Afficher'}
-							</button>
-						</form>
 						<button type="button" class="btn btn-ghost btn-sm" onclick={() => (removing = banner)}>
 							Supprimer
 						</button>

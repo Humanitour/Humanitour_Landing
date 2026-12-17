@@ -1,19 +1,27 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { FormSelect, MultiSelect, ToggleSwitch } from '@kotbo/ui';
 	import NoticeBanner from '$components/NoticeBanner.svelte';
-	import { BANNER_PAGES, pageLabel, type Banner, type BannerPlacement } from '$lib/shared/banners';
+	import {
+		BANNER_PAGES,
+		pageLabel,
+		type Banner,
+		type BannerColor,
+		type BannerPlacement
+	} from '$lib/shared/banners';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { untrack } from 'svelte';
 
 	interface Props {
 		banner?: Banner;
 		placements: readonly { value: string; label: string }[];
+		colors: readonly { value: string; label: string }[];
 		textMax: number;
 		/** Retour a la liste, sur annulation comme apres enregistrement. */
 		onDone: () => void;
 	}
 
-	let { banner, placements, textMax, onDone }: Props = $props();
+	let { banner, placements, colors, textMax, onDone }: Props = $props();
 
 	// Saisie de depart, figee a l'ouverture de l'editeur.
 	const start = untrack(() => banner);
@@ -22,10 +30,11 @@
 		linkLabel: start?.linkLabel ?? '',
 		linkHref: start?.linkHref ?? '',
 		placement: start?.placement ?? ('corner' as BannerPlacement),
+		color: start?.color ?? ('cream' as BannerColor),
 		closable: start?.closable ?? true,
+		maxViews: start?.maxViews || null,
 		active: start?.active ?? true
 	});
-	let everywhere = $state(!start?.paths.length);
 	let paths = $state<string[]>([...(start?.paths ?? [])]);
 
 	// Une adresse saisie hors de la liste reste proposee, pour ne pas la perdre.
@@ -33,13 +42,11 @@
 		...BANNER_PAGES.map((page) => page.href),
 		...(start?.paths ?? []).filter((path) => !BANNER_PAGES.some((page) => page.href === path))
 	];
-	// Aucune page cochee vaudrait « tout le site » : on refuse plutot que de surprendre.
-	const noPage = $derived(!everywhere && paths.length === 0);
-
 	const floating = $derived(draft.placement === 'corner');
 	const preview = $derived<Banner>({
 		...draft,
 		id: banner?.id ?? '',
+		maxViews: 0,
 		text: draft.text || 'Le texte du bandeau apparaîtra ici.',
 		linkHref: draft.linkLabel && draft.linkHref,
 		closable: floating || draft.closable,
@@ -62,7 +69,7 @@
 	class="grid items-start gap-6 lg:grid-cols-2"
 >
 	<input type="hidden" name="id" value={banner?.id ?? ''} />
-	<input type="hidden" name="paths" value={everywhere ? '' : paths.join(' ')} />
+	<input type="hidden" name="paths" value={paths.join(' ')} />
 
 	<div class="flex flex-col gap-6">
 		<fieldset class="flex flex-col gap-3">
@@ -91,70 +98,83 @@
 			</div>
 		</fieldset>
 
-		<fieldset>
-			<legend class="mb-2 font-semibold">Emplacement</legend>
-			{#each placements as placement (placement.value)}
-				<label class="flex min-h-11 cursor-pointer items-center gap-3">
-					<input
-						type="radio"
-						name="placement"
-						value={placement.value}
-						bind:group={draft.placement}
-					/>
-					{placement.label}
-				</label>
-			{/each}
-		</fieldset>
-
-		<fieldset>
-			<legend class="mb-2 font-semibold">Pages</legend>
-			<label class="flex min-h-11 cursor-pointer items-center gap-3">
-				<input type="radio" value={true} bind:group={everywhere} />
-				Tout le site
-			</label>
-			<label class="flex min-h-11 cursor-pointer items-center gap-3">
-				<input type="radio" value={false} bind:group={everywhere} />
-				Seulement certaines pages
-			</label>
-			{#if !everywhere}
-				<div class="grid grid-cols-2 gap-x-4 pl-7 sm:grid-cols-3">
-					{#each choices as path (path)}
-						<label class="flex min-h-11 cursor-pointer items-center gap-2">
-							<input type="checkbox" value={path} bind:group={paths} />
-							{pageLabel(path)}
-						</label>
-					{/each}
+		<fieldset class="flex flex-col gap-3">
+			<legend class="mb-2 font-semibold">Affichage</legend>
+			<div class="grid gap-3 sm:grid-cols-2">
+				<div class="field">
+					<label class="field-label" for="banner-placement">Emplacement</label>
+					<FormSelect id="banner-placement" bind:value={draft.placement}>
+						{#each placements as placement (placement.value)}
+							<option value={placement.value}>{placement.label}</option>
+						{/each}
+					</FormSelect>
+					<input type="hidden" name="placement" value={draft.placement} />
 				</div>
-				<p class="text-muted pl-7 text-sm">
-					Une rubrique couvre ses sous-pages ; l’accueil ne vaut que pour lui-même.
+				<div class="field">
+					<label class="field-label" for="banner-color">Couleur</label>
+					<FormSelect id="banner-color" bind:value={draft.color}>
+						{#each colors as color (color.value)}
+							<option value={color.value}>{color.label}</option>
+						{/each}
+					</FormSelect>
+					<input type="hidden" name="color" value={draft.color} />
+				</div>
+			</div>
+			<div class="field pages">
+				<label class="field-label" for="banner-pages">Pages</label>
+				<MultiSelect
+					id="banner-pages"
+					bind:values={paths}
+					options={choices.map((path) => ({ id: path, name: pageLabel(path) }))}
+					placeholder={paths.length ? 'Ajouter une page' : 'Tout le site'}
+					describedBy="banner-pages-hint"
+				/>
+				<p id="banner-pages-hint" class="text-muted text-sm">
+					Aucune page choisie : tout le site. Une rubrique couvre ses sous-pages ; l’accueil ne vaut
+					que pour lui-même.
 				</p>
-				{#if noPage}
-					<p class="text-danger pl-7 text-sm" role="status">Cochez au moins une page.</p>
-				{/if}
-			{/if}
+			</div>
 		</fieldset>
 
 		<fieldset>
 			<legend class="mb-2 font-semibold">Comportement</legend>
-			<label class="flex min-h-11 cursor-pointer items-center gap-3">
+			<label class="field mb-2 sm:max-w-xs">
+				<span class="field-label">Disparaît après (pages vues)</span>
 				<input
-					type="checkbox"
-					name="closable"
+					type="number"
+					name="maxViews"
+					min="1"
+					max="100"
+					placeholder="Jamais"
+					class="input"
+					bind:value={draft.maxViews}
+				/>
+			</label>
+			<div class="flex min-h-11 items-center gap-3">
+				<ToggleSwitch
 					checked={preview.closable}
 					disabled={floating}
-					onchange={(event) => (draft.closable = event.currentTarget.checked)}
+					ariaLabel="Le visiteur peut le fermer"
+					onToggle={(value) => (draft.closable = value)}
 				/>
-				Le visiteur peut le fermer
-			</label>
+				<span>Le visiteur peut le fermer</span>
+				<input type="hidden" name="closable" value={String(preview.closable)} />
+			</div>
 			{#if floating}
-				<p class="text-muted pl-7 text-sm">
+				<p class="text-muted text-sm">
 					Toujours vrai pour l’encart, afin de ne jamais masquer la page.
 				</p>
 			{/if}
-			<label class="flex min-h-11 cursor-pointer items-center gap-3">
-				<input type="checkbox" name="active" bind:checked={draft.active} />
-				Affiché sur le site
-			</label>
+			<div class="flex min-h-11 items-center gap-3">
+				<ToggleSwitch
+					checked={draft.active}
+					ariaLabel="Affiché sur le site"
+					activeClass="bg-success!"
+					onToggle={(value) => (draft.active = value)}
+				/>
+				<span>Affiché sur le site</span>
+				<input type="hidden" name="active" value={String(draft.active)} />
+			</div>
 		</fieldset>
 	</div>
 
@@ -197,8 +217,21 @@
 
 	<div class="border-ink/10 flex flex-wrap justify-end gap-3 border-t pt-4 lg:col-span-2">
 		<button type="button" class="btn btn-ghost" onclick={onDone}>Annuler</button>
-		<button type="submit" class="btn btn-primary" disabled={noPage}>
+		<button type="submit" class="btn btn-primary">
 			{banner ? 'Enregistrer' : 'Créer le bandeau'}
 		</button>
 	</div>
 </form>
+
+<style>
+	/* Kotbo montre le debut de l identifiant sous chaque choix : ici un chemin, sans interet. */
+	.pages :global(.kotbo-mselect__option-id) {
+		display: none;
+	}
+
+	/* Le cadre entier porte deja le focus : pas de second contour autour de la saisie. */
+	.pages :global(.kotbo-mselect__input:focus-visible) {
+		outline: none;
+		box-shadow: none;
+	}
+</style>
