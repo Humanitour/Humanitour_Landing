@@ -23,10 +23,14 @@ import type { RequestHandler } from './$types';
  */
 const BOM = String.fromCharCode(0xfeff);
 
-export const GET: RequestHandler = async ({ locals }) => {
+export const GET: RequestHandler = async ({ locals, url }) => {
 	const user = requirePermission(locals.user, 'newsletter.manage');
 
+	// Sans `ids`, toute la liste ; avec, seulement les lignes cochees.
+	const ids = url.searchParams.getAll('ids');
+
 	const subscribers = await prisma.newsletterSubscriber.findMany({
+		where: ids.length === 0 ? {} : { id: { in: ids } },
 		orderBy: { createdAt: 'asc' },
 		select: { email: true, createdAt: true, confirmedAt: true }
 	});

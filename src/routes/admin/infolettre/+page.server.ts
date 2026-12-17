@@ -214,5 +214,81 @@ export const actions: Actions = {
 		});
 
 		return { message: messages.sent };
+	},
+
+	/** Desinscription des lignes cochees, journalisee avec les adresses. */
+	bulkUnsubscribe: async ({ locals, request }) => {
+		const user = requirePermission(locals.user, 'newsletter.manage');
+
+		const ids = (await request.formData()).getAll('ids').map(String);
+		const selected = await prisma.newsletterSubscriber.findMany({
+			where: { id: { in: ids } },
+			select: { id: true, email: true }
+		});
+		if (selected.length === 0) return fail(400, { message: 'Cochez au moins une adresse.' });
+
+		const { count } = await prisma.newsletterSubscriber.deleteMany({
+			where: { id: { in: selected.map((subscriber) => subscriber.id) } }
+		});
+
+		await recordAudit({
+			actorId: user.id,
+			action: 'newsletter.unsubscribe',
+			entity: 'NewsletterSubscriber',
+			metadata: { emails: selected.map((subscriber) => subscriber.email) }
+		});
+
+		return { message: `${count} adresse(s) désabonnée(s).` };
+	},
+
+	/**
+	 * Renvoi du lien aux lignes cochees encore en attente. Les envois partent un
+	 * par un et s'arretent a la premiere erreur ; le delai de dix minutes de
+	 * `requestConfirmation` permet de relancer sans doublon.
+	 */
+	bulkResend: async ({ locals, request, url }) => {
+		const user = requirePermission(locals.user, 'newsletter.manage');
+
+		const ids = (await request.formData()).getAll('ids').map(String);
+		if (ids.length === 0) return fail(400, { message: 'Cochez au moins une adresse.' });
+		if (!isMailConfigured()) {
+			return fail(400, { message: "L'envoi de courriels n'est pas configuré." });
+		}
+
+		const pending = await prisma.newsletterSubscriber.findMany({
+			where: { id: { in: ids }, confirmedAt: null },
+			select: { email: true }
+		});
+
+		const sent: string[] = [];
+		let failure = '';
+		for (const { email } of pending) {
+			try {
+				if ((await requestConfirmation(email, siteOrigin(url.origin))) === 'sent') sent.push(email);
+			} catch (error) {
+				failure = error instanceof Error ? error.message : String(error);
+				break;
+			}
+		}
+
+		if (sent.length > 0) {
+			await recordAudit({
+				actorId: user.id,
+				action: 'newsletter.resendConfirmation',
+				entity: 'NewsletterSubscriber',
+				metadata: { emails: sent }
+			});
+		}
+
+		if (failure !== '') {
+			return fail(502, {
+				message: `${sent.length} lien(s) envoyé(s), puis envoi interrompu : ${failure}`
+			});
+		}
+
+		const skipped = ids.length - sent.length;
+		const note =
+			skipped > 0 ? ` ${skipped} ignorée(s) : déjà confirmée(s) ou relancée(s) récemment.` : '';
+		return { message: `${sent.length} lien(s) de confirmation envoyé(s).${note}` };
 	}
 };
