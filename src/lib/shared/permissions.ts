@@ -171,6 +171,25 @@ export const PERMISSIONS = {
 			'Poser des evenements, creer et attribuer des taches, saisir les presences et absences des autres membres.'
 	},
 
+	/*
+	 * Terrain. Le pouvoir d'un referent ne vient PAS d'une permission : il vient
+	 * de son statut dans une equipe (`FieldTeamMember.isReferent`), et ne
+	 * s'etend donc pas aux autres equipes.
+	 */
+	'field.use': {
+		group: 'Terrain',
+		label: 'Participer au terrain',
+		description:
+			'Voir ses equipes, partager sa position, prendre des zones. Un referent gere en plus sa propre equipe.'
+	},
+	'field.manage': {
+		group: 'Terrain',
+		label: 'Gerer toutes les equipes',
+		description:
+			'Creer et supprimer des equipes, nommer les referents, voir et modifier le terrain de tous.',
+		sensitive: true
+	},
+
 	'user.read': {
 		group: 'Equipe',
 		label: 'Consulter les comptes',

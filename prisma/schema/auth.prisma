@@ -46,6 +46,10 @@ model User {
   planningTasksIssued PlanningTask[]     @relation("PlanningTaskCreatedBy")
   availabilities      TeamAvailability[] @relation("TeamAvailabilityUser")
 
+  fieldTeams    FieldTeamMember[]
+  fieldZones    FieldZone[]
+  fieldCheckins FieldCheckin[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

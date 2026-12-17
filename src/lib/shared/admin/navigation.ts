@@ -91,6 +91,12 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 				label: 'Sondages',
 				description: 'Questionnaires, collecte et publication des résultats.',
 				permission: 'survey.read'
+			},
+			{
+				href: '/admin/terrain',
+				label: 'Terrain',
+				description: 'Équipes de sondeurs, zones à couvrir et positions du jour.',
+				permission: 'field.use'
 			}
 		]
 	},
