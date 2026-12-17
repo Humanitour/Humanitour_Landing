@@ -365,7 +365,7 @@
 						</ul>
 					</Panel>
 
-					<Panel title="Aujourd’hui" description="Positions partagées, effacées à minuit.">
+					<Panel title="Aujourd’hui" description="Positions partagées, visibles jusqu’à minuit.">
 						<ul class="flex flex-col gap-2 text-sm">
 							{#each team.checkins as checkin (checkin.userId)}
 								<li class="wrap-break-word">
