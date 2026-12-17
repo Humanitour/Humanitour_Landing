@@ -43,6 +43,12 @@ export const ADMIN_NAVIGATION: readonly AdminSection[] = [
 				permission: 'content.read'
 			},
 			{
+				href: '/admin/bandeaux',
+				label: 'Bandeaux',
+				description: 'Les annonces du site : texte, emplacement et pages.',
+				permission: 'content.publish'
+			},
+			{
 				href: '/admin/medias',
 				label: 'Médiathèque',
 				description: 'Articles, vidéos, podcasts et reprises de presse.',

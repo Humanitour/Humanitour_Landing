@@ -1,3 +1,4 @@
+import { publicBanners } from '$lib/server/banners';
 import { contentTokens } from '$lib/server/content/queries';
 import { TEAM, type TeamMember } from '$lib/shared/site';
 import type { LayoutServerLoad } from './$types';
@@ -30,5 +31,6 @@ function shuffled(members: readonly TeamMember[]): TeamMember[] {
 }
 
 export const load: LayoutServerLoad = async () => {
-	return { tokens: await contentTokens(), team: shuffled(TEAM) };
+	const [tokens, banners] = await Promise.all([contentTokens(), publicBanners()]);
+	return { tokens, banners, team: shuffled(TEAM) };
 };
