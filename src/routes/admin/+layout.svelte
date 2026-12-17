@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { DashboardShell } from '@kotbo/ui';
@@ -8,12 +8,26 @@
 	import { currentLink, visibleNavigation } from '$lib/shared/admin/navigation';
 	import { initialsAvatar } from '$lib/shared/admin/avatar';
 	import { SITE } from '$lib/shared/site';
+	import { THEME_COOKIE } from '$lib/shared/admin/theme';
 	import type { LayoutData } from './$types';
 	import './admin.css';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
 	let logoutForm: HTMLFormElement | undefined = $state();
+
+	let theme = $state(untrack(() => data.theme));
+
+	// Le site public reste clair : on le remet en quittant le back-office.
+	$effect(() => {
+		document.documentElement.dataset.theme = theme;
+		return () => void (document.documentElement.dataset.theme = 'light');
+	});
+
+	function setTheme(mode: typeof theme) {
+		theme = mode;
+		document.cookie = `${THEME_COOKIE}=${mode}; path=/; max-age=31536000; samesite=lax`;
+	}
 
 	/**
 	 * Deux niveaux : la barre porte les rubriques, les onglets en tete de page
@@ -77,6 +91,8 @@
 	username={data.user.displayName}
 	userRoleLabel={data.user.role.name}
 	avatarUrl={initialsAvatar(data.user.displayName)}
+	themeMode={theme}
+	onThemeChange={setTheme}
 	onNavigate={(path) => void goto(path)}
 	onLogout={() => logoutForm?.requestSubmit()}
 >

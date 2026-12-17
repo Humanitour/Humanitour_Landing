@@ -6,6 +6,45 @@
 @import '@kotbo/ui/styles/tokens.css' layer(base);
 @import '@kotbo/ui/styles/components.css' layer(components);
 
+/*
+ * Mode sombre : `data-theme` vaut `dark` ou `auto` (le systeme decide) dans le
+ * back-office, `light` partout ailleurs. Les jetons Kotbo plus bas derivent de
+ * ceux-ci et suivent donc sans rien redefinir.
+ */
+:root[data-theme='auto'] {
+	color-scheme: light dark;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+:root:not([data-theme='light']) {
+	--color-cream: light-dark(#fff1eb, #14100e);
+	--color-paper: light-dark(#ffffff, #211c19);
+	--color-ink: light-dark(#000000, #f6efeb);
+	--color-ink-soft: light-dark(#3d3a38, #d8cfca);
+	--color-muted: light-dark(#6b6360, #aca29d);
+	--color-coral-ink: light-dark(#c1201f, #ff8a80);
+	--color-coral-wash: light-dark(#ffe4e0, #4a201d);
+	--color-danger: light-dark(#c1201f, #ff8a80);
+	--color-success: light-dark(#15703a, #6fd08c);
+	--color-warning: light-dark(#9a5b06, #e8b04b);
+}
+
+::selection {
+	background-color: light-dark(var(--color-pink), #7a2f4f);
+}
+
+::-webkit-scrollbar-thumb {
+	background-color: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.24));
+}
+
+/* Les graphiques sont traces a l'encre noire : ils gardent leur papier blanc. */
+.echart-host {
+	background-color: light-dark(transparent, #ffffff);
+}
+
 /* Hors couche : l'emporte sur les jetons Sand de la bibliotheque. */
 :root {
 	--font-headline: var(--font-sans);
@@ -36,14 +75,14 @@
 	--secondary-color: var(--color-coral-ink);
 	--tertiary-color: var(--color-coral-ink);
 
-	--success-color: #15703a;
-	--on-success-container-color: #15703a;
-	--warning-color: #9a5b06;
-	--on-warning-container-color: #7a4704;
-	--error-color: #c1201f;
-	--on-error-color: #ffffff;
-	--error-container-color: #ffe4e0;
-	--on-error-container-color: #8f1717;
+	--success-color: var(--color-success);
+	--on-success-container-color: var(--color-success);
+	--warning-color: var(--color-warning);
+	--on-warning-container-color: light-dark(#7a4704, #f2c675);
+	--error-color: var(--color-danger);
+	--on-error-color: light-dark(#ffffff, #2b0b09);
+	--error-container-color: var(--color-coral-wash);
+	--on-error-container-color: light-dark(#8f1717, #ffb4ac);
 
 	--glass-quiet-edge: var(--line);
 	--glass-quiet-outer: transparent;
