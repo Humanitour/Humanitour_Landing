@@ -12,20 +12,17 @@
 </script>
 
 <!--
-	Une annonce, quel que soit son emplacement. Jamais collee en haut : l en-tete
+	Une annonce, quel que soit son emplacement : toujours un encart arrondi. En
+	haut et en bas il suit la largeur du contenu. Jamais colle en haut : l en-tete
 	flottant occupe seul le haut de l ecran au defilement.
 -->
-<aside
-	aria-label="Annonce"
-	class={[
-		'bg-ink text-paper',
-		floating ? 'rounded-panel shadow-lift pointer-events-auto' : 'border-paper/15 border-b'
-	]}
->
-	<div
+<div class={floating ? 'pointer-events-auto' : 'mx-auto w-full max-w-6xl px-4 py-3 sm:px-6'}>
+	<aside
+		aria-label="Annonce"
 		class={[
-			'flex items-start gap-2',
-			floating ? 'py-2 pr-2 pl-4' : 'mx-auto max-w-6xl px-4 sm:px-6'
+			'bg-ink text-paper rounded-panel flex items-start gap-2 py-2 pl-4',
+			banner.closable ? 'pr-2' : 'pr-4',
+			floating && 'shadow-lift'
 		]}
 	>
 		<p class="flex-1 py-2.5 text-xs leading-relaxed sm:text-sm">
@@ -51,5 +48,5 @@
 				</svg>
 			</button>
 		{/if}
-	</div>
-</aside>
+	</aside>
+</div>
